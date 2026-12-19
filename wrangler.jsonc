@@ -1,6 +1,6 @@
 {
   // Cloudflare settings for the Katameros with the Fathers app
-  "name": "fancy-thunder-6b10",
+  "name": "katameros",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" }
 }
