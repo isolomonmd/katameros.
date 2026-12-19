@@ -1,0 +1,16 @@
+{
+  "name": "Katameros with the Fathers",
+  "short_name": "Katameros",
+  "description": "Daily Coptic Katameros readings with the Church Fathers, the Synaxarium and the Agpeya.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#142c57",
+  "theme_color": "#142c57",
+  "orientation": "portrait",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

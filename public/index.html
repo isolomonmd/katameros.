@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katameros with the Fathers</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#142c57">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Katameros">
+<meta name="claude:search" content="A daily Coptic Orthodox lectionary app: the Katameros readings for each day by the Coptic calendar, with Vespers, Matins and Liturgy passages and excerpts from the Church Fathers on the day's Gospel. Deep blue and gold, like an icon, with a calendar, day-by-day navigation and adjustable text size. Similar to a daily Bible reading plan or a liturgical calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1526);--ink:light-dark(#141a26,#ece8de);--soft:light-dark(#5a6272,#a9b0c0);--line:light-dark(#e4e1d8,#24304a);--card:light-dark(#f7f5ef,#141f36);--blue:#142c57;--blue2:light-dark(#1d3d75,#2b4f8f);--gold:#d9a521;--red:light-dark(#9b1c1c,#e46a5c);--fs:17px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.lb{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--blue2);font-size:16px;cursor:pointer;padding:0}
+.lb:hover{border-color:var(--gold)}
+.lbig{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--gold);color:#142c57;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;cursor:pointer}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--blue);color:#fff;box-shadow:0 -4px 18px #0004;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+#player[hidden]{display:none}
+#player .wrap{display:flex;align-items:center;gap:8px}
+#player .now{flex:1;min-width:0;font-size:14px;line-height:1.3}
+#player .now b{display:block;color:var(--gold);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .now span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#ffffffd8}
+#player button{border:0;background:#ffffff1f;color:#fff;border-radius:12px;min-width:48px;height:48px;font-size:18px;font-weight:700;cursor:pointer}
+#player .sp{font-size:14px;min-width:52px}
+body.playing main{padding-bottom:120px}
+.speaking{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;gap:10px;height:58px}
+.brand{font-family:Marcellus,serif;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;color:#fff;width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.ib:hover{background:#ffffff1a}
+.menu{display:none;background:var(--blue);border-top:1px solid #ffffff22;padding:6px 0 14px}
+.menu.open{display:block}
+.menu a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:12px 18px;font-size:17px;max-width:860px;margin:0 auto}
+.menu a:hover,.menu a[aria-current=true]{background:#ffffff14}
+.menu a svg{color:var(--gold)}
+.menu .sz{display:flex;gap:10px;align-items:center;padding:10px 18px;max-width:860px;margin:0 auto;color:#ffffffcc}
+.menu .sz button{background:#ffffff1a;border:0;color:#fff;border-radius:8px;min-width:44px;height:40px;font-weight:700}
+</style>
+<header class="top">
+  <div class="wrap bar">
+    <button class="ib" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="brand">Katameros with the Fathers</div>
+    <button class="ib" id="todayBtn" aria-label="Go to today"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg></button>
+  </div>
+  <nav class="menu" id="menu">
+    <a href="#today" data-v="today"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 8h14"/></svg>Today's readings</a>
+    <a href="#fathers" data-v="fathers"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg>Words of the Fathers</a>
+    <a href="#agpeya" data-v="agpeya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Agpeya · Book of Hours</a>
+    <a href="#calendar" data-v="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a href="#settings" data-v="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; reminders</a>
+    <a href="#about" data-v="about"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About this app</a>
+    <div class="sz">Text size <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button></div>
+  </nav>
+</header>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding:22px 0 30px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+.cdate{font-family:Marcellus,serif;font-size:clamp(40px,9vw,58px);line-height:1;color:#fff}
+.cdate small{display:block;font-size:17px;color:var(--gold);font-family:"Source Sans 3",sans-serif;font-weight:600;margin-bottom:8px}
+.gdate{margin-top:10px;color:#ffffffcc;font-size:17px}
+.feast{margin-top:16px;font-family:Marcellus,serif;font-size:clamp(24px,5vw,32px);color:var(--gold);line-height:1.15}
+.period{margin-top:8px;color:#ffffffd9}
+.about{margin-top:10px;color:#ffffffd0;max-width:60ch;font-size:16px}
+.cross{width:clamp(96px,24vw,180px);margin-top:4px;height:auto;background:#fff;border-radius:50%;padding:clamp(10px,2.4vw,18px);box-shadow:0 0 0 4px var(--gold)}
+.nav{grid-column:1/-1;display:flex;gap:8px;margin-top:2px;flex-wrap:nowrap}
+.nav button,.nav label{flex:1 1 auto;justify-content:center;white-space:nowrap}
+.nav label{flex-grow:1.4}
+.nav button,.nav label{background:#ffffff1a;border:1px solid #ffffff33;color:#fff;border-radius:999px;height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.nav input{position:absolute;opacity:0;width:1px;height:1px}
+.saints{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.saints:empty{display:none}
+
+</style>
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div>
+      <div class="cdate" id="cdate"><small>Coptic calendar</small>&nbsp;</div>
+      <div class="gdate" id="gdate">Loading the day's readings…</div>
+      <div class="feast" id="feast"></div>
+      <div class="period" id="period"></div>
+      <div class="about" id="about"></div>
+    </div>
+    <img class="cross" src="coptic-cross.png" alt="Coptic cross" width="500" height="501">
+    <div class="saints" id="saints" aria-label="Commemorations"></div>
+    <div class="nav">
+        <button id="prev" aria-label="Previous day">‹ Prev</button>
+        <label for="pick" id="pickL">Pick a date<input type="date" id="pick" min="2026-12-01" max="2027-12-31"></label>
+        <button id="next" aria-label="Next day">Next ›</button>
+      </div>
+  </div>
+</section>
+
+<style>
+main{padding:22px 0 60px}
+.view{display:none}.view.on{display:block}
+.mg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:8px;margin:8px 0 14px}
+.mg h2{font-size:28px}
+.mg a{color:var(--blue2);font-weight:600}
+.sec{border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden;background:var(--bg)}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:56px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary h3{font-size:22px;flex:1}
+.sec>summary .n{color:var(--soft);font-size:14px}
+.sec>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:.2s}
+.sec[open]>summary::after{transform:rotate(-135deg)}
+.rd{border-top:1px solid var(--line);padding:14px 16px}
+.rd .k{font-size:13px;font-weight:700;color:var(--red);text-transform:none;letter-spacing:.01em}
+.rd .ref{font-family:Marcellus,serif;font-size:20px;margin:2px 0 8px}
+.rd.gospel{background:var(--card)}
+.txt{font-family:"Source Serif 4",Georgia,serif;font-size:var(--fs);line-height:1.65;max-width:68ch}
+.txt sup{color:var(--soft);font-family:"Source Sans 3",sans-serif;font-size:.62em;font-weight:700;margin-right:3px}
+.txt .ch{display:block;font-family:"Source Sans 3",sans-serif;font-size:13px;color:var(--soft);margin:8px 0 2px;font-weight:700}
+.empty{color:var(--soft);font-style:italic}
+.fa{border-left:4px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0;padding:16px 18px;margin:14px 0}
+.fa h3{font-size:22px}
+.fa .on{color:var(--red);font-weight:700;font-size:14px;margin:4px 0 10px}
+.fa .src{color:var(--soft);font-size:14px;margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fa .src a{color:var(--blue2)}
+.cp{background:none;border:1px solid var(--line);border-radius:8px;height:36px;padding:0 12px;color:var(--soft);font-size:14px}
+.note{color:var(--soft);font-size:14px;margin-top:22px}
+.rf{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.rf>summary{cursor:pointer;color:var(--blue2);font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.rf>summary::-webkit-details-marker{display:none}
+.rf>summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#142c57;font-weight:800}
+.rf[open]>summary::before{content:"−"}
+.rf .fa{margin:10px 0;background:var(--bg)}
+.rd.gospel .rf .fa{background:var(--bg)}
+.fgrp h3.rh{font-size:20px;margin:22px 0 4px;color:var(--red)}
+.syn .story{border-top:1px solid var(--line);padding:14px 16px}
+.syn .story h4{font-family:Marcellus,serif;font-weight:400;font-size:20px;margin:0 0 6px}
+.syn .story p{margin:0 0 10px}
+.syn .story{scroll-margin-top:72px;transition:background .4s}.syn .story.hit{background:var(--card)}
+.saints a{display:block;background:#ffffff14;border-radius:8px;padding:10px 14px;font-size:15px;color:#ffffffe0;text-decoration:none;min-height:44px}
+</style>
+<main class="wrap">
+  <div class="view on" id="v-today">
+    <div class="mg"><h2>The day's readings</h2><a href="#fathers" id="allFLink">All words of the Fathers ›</a></div>
+    <p style="margin:0 0 6px"><button class="lbig" id="listenDay">▶ Listen to all of today's readings</button></p>
+    <div id="sections"></div>
+  </div>
+
+  <div class="view" id="v-fathers">
+    <div class="mg"><h2>Words of the Fathers</h2><a href="#today">‹ Readings</a></div>
+    <p id="fIntro" class="note" style="margin-top:0"></p>
+    <div id="fatherList2"></div>
+  </div>
+
+<style>
+.hrs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:4px 0 12px}
+.hrs button{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:52px;padding:6px 14px;font-weight:700;text-align:left;line-height:1.2}
+.hrs button{padding:0 16px!important;font-size:17px;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.hrs button small{font-size:15px!important;display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.hrs button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hrs button[aria-pressed=true] small{color:#ffffffc0}
+.hhead{background:var(--blue);color:#fff;border-radius:16px;padding:18px 20px;margin:6px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.hhead h3{font-size:30px;color:#fff}
+.hhead .s{color:var(--gold);font-weight:700;margin-top:4px}
+.hhead p{margin:8px 0 0;color:#ffffffd8}
+.hhead img{width:64px;height:auto;background:#fff;border-radius:50%;padding:6px}
+.pr{border-left:4px solid var(--gold);background:var(--card);border-radius:0 12px 12px 0;padding:14px 16px;margin:12px 0}
+.pr h4{font-family:Marcellus,serif;font-weight:400;font-size:20px;margin:0 0 6px}
+.pr .rub{color:var(--red);font-size:14px;font-weight:700;margin-top:8px}
+.ext{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}
+.ext h4{font-family:Marcellus,serif;font-weight:400;font-size:19px;margin:0}
+.ext a{color:var(--blue2);font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.kyrie{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.kyrie button{border:0;background:var(--blue);color:#fff;border-radius:999px;min-height:48px;padding:0 20px;font-weight:700}
+.kyrie .ct{font-family:Marcellus,serif;font-size:30px;min-width:3ch}
+.kyrie .rs{background:none;color:var(--soft);border:1px solid var(--line)}
+.al{color:var(--red);font-style:italic;margin-top:6px}
+.lr{color:var(--red);font-style:italic}
+.rdb{border-top:1px solid var(--line)}
+.rdb>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:60px}
+.rdb>summary::-webkit-details-marker{display:none}
+.rdb .bt{display:inline-flex;align-items:center;justify-content:center;min-width:132px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--red);font-weight:700;font-size:15px}
+.rdb.gospel .bt{background:var(--gold);color:#142c57;border-color:var(--gold)}
+.rdb .rf2{font-family:Marcellus,serif;font-size:18px;flex:1}
+.rdb>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:.2s}
+.rdb[open]>summary::after{transform:rotate(-135deg)}
+.rdb[open] .bt{background:var(--blue);color:#fff;border-color:var(--blue)}
+.rdb .rd{border-top:0;padding-top:4px}
+.fb>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:0 16px 12px 40px;min-height:52px}
+.fb>summary::-webkit-details-marker{display:none}
+.fb .bt2{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 5px;border-radius:999px;border:2px solid var(--gold);color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}
+.fb .bt2 img{width:30px;height:30px;background:#fff;border-radius:50%;padding:2px}
+.fb[open] .bt2{background:var(--gold);color:#142c57}
+.fb .fn{color:var(--soft);font-size:14px}
+.fb .fbody{padding:0 16px 8px}
+.fb .fa{background:var(--card)}
+.agb{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:0 16px 14px}
+.agb button{width:100%;display:flex;padding-right:18px!important;align-items:center;gap:8px;border:0;background:var(--blue);color:#fff;border-radius:999px;min-height:44px;padding:0 16px 0 6px;font-weight:700}
+.agb button img{width:32px;height:32px;background:#fff;border-radius:50%;padding:2px}
+</style>
+  <div class="view" id="v-agpeya">
+    <div class="mg"><h2>The Agpeya</h2><a href="#today">‹ Readings</a></div>
+    <div class="hrs" id="hrs" role="group" aria-label="Hour"></div>
+    <div id="hour"></div>
+    <p class="note">Psalms and Gospels are from the King James Version; the Agpeya numbers each Psalm by the Septuagint, with the number in your English Bible in brackets. The Thanksgiving, Litanies and Absolutions open in their exact words in the full Agpeya at Agpeya.org; every hour is also linked at the bottom, or pray them from your printed Agpeya.</p>
+  </div>
+
+<style>
+.months{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x mandatory}
+.months button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg);border-radius:999px;height:44px;padding:0 16px;font-weight:600}
+.months button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.days{list-style:none;margin:0;padding:0}
+.days li button{width:100%;text-align:left;display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;min-height:56px}
+.days li button:hover{background:var(--card)}
+.days .dd{font-weight:700}
+.days .dd small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.days .t{font-family:Marcellus,serif;font-size:17px}
+.days .g{color:var(--soft);font-size:14px}
+.days .is-feast .t{color:var(--red)}
+.days .is-today{background:var(--card)}
+</style>
+  <div class="view" id="v-calendar">
+    <div class="mg"><h2>Calendar</h2><a href="#today">‹ Readings</a></div>
+    <div class="months" id="months" role="group" aria-label="Month"></div>
+    <ul class="days" id="days"></ul>
+  </div>
+
+<style>
+.rem{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rem li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);min-height:56px}
+.rem li:first-child{border-top:0}
+.rem li img{width:30px;height:30px;background:#fff;border-radius:50%;padding:2px;border:1px solid var(--line)}
+.rem li b{flex:1}
+.rem label{display:flex;align-items:center;gap:12px;flex:1;cursor:pointer;min-height:44px}
+.rem input{width:22px;height:22px;accent-color:var(--blue)}
+.set{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.set b{flex:1}
+.set button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:48px;height:44px;font-weight:700}
+</style>
+  <div class="view" id="v-settings">
+    <div class="mg"><h2>Settings</h2><a href="#today">‹ Readings</a></div>
+    <h3 style="font-size:22px;margin:8px 0 6px">Prayer reminders</h3>
+    <p class="note" style="margin:0 0 10px">Choose the hours you want to be reminded of, then add them to your phone's calendar. Your calendar will alert you every day at those times.</p>
+    <ul class="rem" id="remList"></ul>
+    <div id="icsBox"><button id="icsBtn" style="border:0;background:var(--blue);color:#fff;border-radius:12px;min-height:48px;padding:0 20px;font-weight:700;width:100%">Add reminders to my calendar</button>
+    <p class="note" id="icsMsg" style="margin:8px 0 0">Saves a calendar file. Open it on your phone and choose your calendar app (Google Calendar, Samsung Calendar, Apple Calendar or Outlook) to add the reminders.</p></div>
+    <div id="icsNo" hidden><p class="note" style="margin:0">To be reminded, set a daily alarm or a repeating calendar event on your phone at the times above.</p></div>
+    <p class="note" style="margin:10px 0 22px">If you use Claude, you can also ask it to send you these reminders as phone notifications.</p>
+    <h3 style="font-size:22px;margin:8px 0 6px">This app</h3>
+    <div class="set" id="instBox" hidden><b>Add Katameros to your home screen</b><button id="instBtn" style="background:var(--blue);color:#fff;border:0;padding:0 16px">Install</button></div>
+    <p class="note" id="instHelp" style="margin:0 0 10px">To install: open this page in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> (or <b>Install app</b>).</p>
+    <div class="set"><b>Saved for offline use</b><span id="offStat">Checking…</span></div>
+    <h3 style="font-size:22px;margin:8px 0 6px">Reading</h3>
+    <div class="set"><b>Reading voice</b><select id="voiceSel" style="min-height:44px;font-size:16px;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px"></select><button id="voiceTest" style="padding:0 14px">Test</button></div>
+    <p class="note" style="margin:-6px 0 14px">This is your phone's built-in reading voice. You can add more voices in your phone's Settings → Accessibility → Text-to-speech.</p>
+    <div class="set"><b>Text size</b><button id="smaller2" aria-label="Smaller text">A−</button><span id="fsv"></span><button id="bigger2" aria-label="Larger text">A+</button></div>
+  </div>
+
+  <div class="view" id="v-about">
+    <div class="mg"><h2>About this app</h2><a href="#today">‹ Readings</a></div>
+    <div class="txt">
+      <p>The Katameros is the Coptic Orthodox Church's book of daily readings. Each day has its own Psalm and Gospel for Vespers and Matins and, at the Liturgy, readings from St. Paul, the Catholic Epistles, Acts, and a Psalm with the Gospel. Great Lent, Holy Week and the Holy Fifty Days each follow their own cycle, and feasts replace the ordinary readings for their day.</p>
+      <p>This app follows the Coptic calendar from 22 Hathor 1743 to 21 Kiahk 1744 (1 December 2026 through 31 December 2027). Readings are worked out from the open-source Katameros lectionary (katameros.app), including the moveable feasts, Great Lent, Pascha Week and the Kiahk Sundays.</p>
+      <p>The Synaxarium, the lives of the saints and the events the Church remembers each day, follows the readings, as it does in the Liturgy after the Acts.</p>
+      <p>Words of the Fathers are drawn from public-domain English translations of the early Church Fathers, collected verse by verse by the Historical Christian Faith Commentaries Database. Pride of place is given to the Alexandrian fathers, St. Cyril and St. Athanasius, then to St. John Chrysostom, St. Basil, St. Gregory the Theologian and the other fathers of the early Church. Every reading of the day has its own passages from the Fathers, spread across its verses, with the most given to the Liturgy Gospel. Long passages are shortened; each one links to its full source.</p>
+      <p>Scripture is quoted from the King James Version, with the Apocrypha for the deuterocanonical readings, which is in the public domain. Psalm numbers follow the Hebrew numbering used in English Bibles.</p>
+      <p>The Agpeya, the Coptic Book of Hours, opens at the hour of the day: Prime, Terce, Sext, None, Vespers, Compline, the Veil and the three watches of Midnight, each with its Psalms and Gospel in full, the Trisagion, the Creed, and a counter for the forty-one "Lord, have mercy." The Thanksgiving, Litanies and Absolutions open in their exact words in the complete Agpeya at Agpeya.org, and every hour is linked at the bottom.</p>
+      <p>Always follow your own parish's printed Katameros or the guidance of your priest where they differ.</p>
+    </div>
+  </div>
+</main>
+
+<div id="player" hidden role="region" aria-label="Read aloud"><div class="wrap">
+  <div class="now"><b id="plG">Reading aloud</b><span id="plT"></span></div>
+  <button id="plPause" aria-label="Pause">⏸</button><button id="plNext" aria-label="Skip to next part">⏭</button><button class="sp" id="plSpeed" aria-label="Reading speed">1×</button><button id="plStop" aria-label="Stop">⏹</button>
+</div></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN = '2026-12-01', MAX = '2027-12-31';
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const add = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const clamp = s => s < MIN ? MIN : s > MAX ? MAX : s;
+const store = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch(e){} } };
+
+let cur = clamp(iso(new Date()));
+let index = [];
+const cache = {};
+
+// text size
+let fs = Number(store.get('kfs')) || 17;
+const setFs = () => { document.documentElement.style.setProperty('--fs', fs + 'px'); const e = document.getElementById('fsv'); if (e) e.textContent = fs + ' pt'; };
+setFs();
+$('#smaller').onclick = () => { fs = Math.max(14, fs - 1); setFs(); store.set('kfs', fs); };
+$('#bigger').onclick = () => { fs = Math.min(26, fs + 1); setFs(); store.set('kfs', fs); };
+$('#smaller2').onclick = () => $('#smaller').onclick();
+$('#bigger2').onclick = () => $('#bigger').onclick();
+
+// menu
+const menu = $('#menu'), mb = $('#menuBtn');
+mb.onclick = () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); };
+menu.addEventListener('click', e => { if (e.target.closest('a')) { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
+
+async function getDay(s) {
+  if (!cache[s]) cache[s] = fetch(`days/${s}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  return cache[s];
+}
+
+function verses(v) {
+  if (!v.length) return '<p class="empty">Text not available in this translation.</p>';
+  let last = null, out = '';
+  for (const [c, n, t] of v) {
+    if (last !== null && c !== last) out += `<span class="ch">Chapter ${esc(c)}</span>`;
+    out += `<sup>${esc(n)}</sup>${esc(t)} `;
+    last = c;
+  }
+  return `<p class="txt">${out}</p>`;
+}
+
+let allF = [];
+function fatherCards(list) {
+  return list.map(f => { const i = allF.indexOf(f); return `<article class="fa">
+    <h3>${esc(f.father)}</h3>
+    <div class="on">On ${esc(f.on)}</div>
+    <p class="txt">${esc(f.text)}</p>
+    <div class="src"><span>${esc(f.source)}</span>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">Read the full passage</a>` : ''}
+      <button class="cp" data-copy="${i}">Copy</button></div>
+  </article>`; }).join('');
+}
+
+function fmtDate(s) { return parse(s).toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' }); }
+
+async function show(s) {
+  cur = clamp(s);
+  $('#pick').value = cur;
+  $('#prev').disabled = cur <= MIN; $('#next').disabled = cur >= MAX;
+  let d;
+  try { d = await getDay(cur); } catch (e) {
+    $('#gdate').textContent = 'The readings for this day could not be loaded. Check your connection and try again.';
+    return;
+  }
+  if (d.date !== cur) return;
+  const c = d.coptic;
+  $('#cdate').innerHTML = `<small>Coptic calendar · ${esc(c.year)} A.M.</small>${esc(c.monthName)} ${esc(c.day)}`;
+  $('#gdate').textContent = fmtDate(cur) + (cur === clamp(iso(new Date())) ? ' · Today' : '');
+  $('#feast').textContent = d.title || '';
+  $('#period').textContent = d.title ? '' : (d.period || '');
+  $('#about').textContent = d.about || '';
+  $('#saints').innerHTML = (d.saints || []).map((t, i) => `<a href="#today" data-syn="${i}">${esc(t)}</a>`).join('');
+  $('#saints').querySelectorAll('[data-syn]').forEach(a => a.onclick = e => {
+    e.preventDefault(); if (location.hash !== '#today') location.hash = 'today';
+    const sx = d.synaxarium || [], t = d.saints[+a.dataset.syn];
+    let k = sx.findIndex(x => x.title === t); if (k < 0) k = +a.dataset.syn;
+    const sec = $('#synSec'); if (!sec) return; sec.open = true;
+    setTimeout(() => { const el = document.getElementById('syn' + k) || sec; el.scrollIntoView({ behavior:'smooth', block:'start' }); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 1600); }, 60);
+  });
+  allF = d.sections.flatMap(s => s.readings.flatMap(r => r.fathers || []));
+
+  const kinds = { 'Gospel':'gospel' };
+  const HT = { veil:'10:00 PM', prime:'6:00 AM', terce:'9:00 AM', sext:'12:00 PM', none:'3:00 PM', vespers:'6:00 PM', compline:'9:00 PM', midnight:'12:00 AM' };
+  const HN = { veil:'The Veil', prime:'Prime', terce:'Terce', sext:'Sext', none:'None', vespers:'Vespers', compline:'Compline', midnight:'Midnight' };
+  const agFor = n => {
+    const b = n.replace(' of the Eve', '');
+    return n === 'Vespers' ? ['vespers', 'compline'] : n === 'Matins' ? ['midnight', 'prime'] : n === 'Liturgy' ? ['terce', 'sext', 'none']
+      : b === 'First Hour' ? ['prime'] : b === 'Third Hour' ? ['terce'] : b === 'Sixth Hour' ? ['sext'] : b === 'Ninth Hour' ? ['none']
+      : b === 'Eleventh Hour' ? ['vespers'] : b === 'Twelfth Hour' ? ['compline'] : [];
+  };
+  const agBtns = n => { const l = agFor(n); return l.length ? `<div class="agb">${l.map(h => `<button data-ag="${h}"><img src="coptic-cross.png" alt="">Agpeya · ${HN[h]} · ${HT[h]}</button>`).join('')}</div>` : ''; };
+  const agSec = `<details class="sec" id="agSec"><summary><h3>Agpeya · Book of Hours</h3><span class="n">8 hours</span></summary>
+    <div class="agb">${['prime','terce','sext','none','vespers','compline','veil','midnight'].map(h => `<button data-ag="${h}"><img src="coptic-cross.png" alt=""><span style="flex:1;text-align:left">${HN[h]}</span><span style="font-weight:400;opacity:.85">${HT[h]}</span></button>`).join('')}</div></details>`;
+  $('#sections').innerHTML = agSec + d.sections.map((sec, si) => `<details class="sec" ${sec.name === 'Liturgy' || d.sections.length === 1 ? 'open' : ''}>
+    <summary><h3>${esc(sec.name)}</h3><span class="n">${sec.readings.length} reading${sec.readings.length > 1 ? 's' : ''}</span><button class="lb" data-ls="${si}" aria-label="Listen to ${esc(sec.name)}">▶</button></summary>
+    ${sec.readings.map((r, ri) => `<details class="rdb ${kinds[r.kind] || ''}"><summary><span class="bt">${esc(r.kind)}</span><span class="rf2">${esc(r.label)}</span><button class="lb" data-lr="${si}.${ri}" aria-label="Listen to ${esc(r.label)}">▶</button></summary><div class="rd ${kinds[r.kind] || ''}">${verses(r.verses)}</div></details>${(r.fathers || []).length ? `<details class="fb"><summary><span class="bt2"><img src="coptic-cross.png" alt="">From the Fathers</span><span class="fn">${r.fathers.length} on ${esc(r.label)}</span></summary><div class="fbody"><p style="margin:4px 0 0"><button class="lbig" data-lf="${si}.${ri}">▶ Listen to the Fathers</button></p>${fatherCards(r.fathers)}</div></details>` : ''}`).join('')}
+  </details>`).join('') + ((d.synaxarium || []).length ? `<details class="sec syn" id="synSec">
+    <summary><h3>Synaxarium</h3><span class="n">${d.synaxarium.length} ${d.synaxarium.length > 1 ? 'commemorations' : 'commemoration'}</span><button class="lb" data-lsyn="1" aria-label="Listen to the Synaxarium">▶</button></summary>
+    ${d.synaxarium.map((x, k) => `<div class="story" id="syn${k}"><h4>${esc(x.title)}</h4><div class="txt">${x.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div></div>`).join('')}
+  </details>` : '');
+
+  document.querySelectorAll('[data-ag]').forEach(b => b.onclick = () => { curHour = b.dataset.ag; location.hash = 'agpeya'; scrollTo(0, 0); });
+  window.__day = d;
+  const stop = e => { e.preventDefault(); e.stopPropagation(); };
+  document.querySelectorAll('[data-ls]').forEach(b => b.onclick = e => { stop(e); Reader.play(Reader.secQ(d.sections[+b.dataset.ls])); });
+  document.querySelectorAll('[data-lr]').forEach(b => b.onclick = e => { stop(e); const [a, c] = b.dataset.lr.split('.').map(Number); Reader.play(Reader.readQ(d.sections[a], d.sections[a].readings[c])); });
+  document.querySelectorAll('[data-lf]').forEach(b => b.onclick = e => { stop(e); const [a, c] = b.dataset.lf.split('.').map(Number); Reader.play(Reader.fathersQ(d.sections[a].readings[c])); });
+  document.querySelectorAll('[data-lsyn]').forEach(b => b.onclick = e => { stop(e); Reader.play(Reader.synQ(d)); });
+  const grouped = d.sections.flatMap(sec => sec.readings.filter(r => (r.fathers || []).length).map(r => `<div class="fgrp"><h3 class="rh">${esc(r.label)} <span style="color:var(--soft);font-size:15px;font-family:'Source Sans 3',sans-serif">· ${esc(sec.name)} ${esc(r.kind)}</span></h3>${fatherCards(r.fathers)}</div>`)).join('');
+  const mainR = d.sections.flatMap(s => s.readings).find(r => r.label === d.mainGospel);
+  $('#allFLink').textContent = `All ${allF.length} words of the Fathers ›`;
+  $('#fatherList2').innerHTML = grouped || '<p class="empty">No writings of the Fathers were found for this day.</p>';
+  $('#fIntro').textContent = `${fmtDate(cur)} · ${allF.length} passages on the day's readings`;
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const f = allF[+b.dataset.copy];
+    try { await navigator.clipboard.writeText(`${f.text}\n— ${f.father}, ${f.source} (on ${f.on})`); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Copy not allowed here'; }
+    setTimeout(() => b.textContent = 'Copy', 1800);
+  });
+  if (index.length) markCal();
+  // prefetch neighbours
+  [add(cur, 1), add(cur, -1)].filter(x => x >= MIN && x <= MAX).forEach(x => getDay(x).catch(() => {}));
+}
+
+$('#prev').onclick = () => show(add(cur, -1));
+$('#next').onclick = () => show(add(cur, 1));
+$('#pick').onchange = e => e.target.value && show(e.target.value);
+$('#pickL').onclick = e => { try { $('#pick').showPicker(); e.preventDefault(); } catch (err) {} };
+$('#todayBtn').onclick = () => { show(iso(new Date())); location.hash = 'today'; };
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input')) return;
+  if (e.key === 'ArrowLeft') show(add(cur, -1));
+  if (e.key === 'ArrowRight') show(add(cur, 1));
+});
+
+// calendar
+let calMonth = cur.slice(0, 7);
+function renderMonths() {
+  const ms = [...new Set(index.map(x => x.d.slice(0, 7)))];
+  $('#months').innerHTML = ms.map(m => `<button aria-pressed="${m === calMonth}" data-m="${m}">${parse(m + '-01').toLocaleDateString('en-US', { month:'short', year:'numeric' })}</button>`).join('');
+  $('#months').querySelectorAll('button').forEach(b => b.onclick = () => { calMonth = b.dataset.m; renderMonths(); renderDays(); });
+  $('#months').querySelector('[aria-pressed=true]')?.scrollIntoView({ block:'nearest', inline:'center' });
+}
+function renderDays() {
+  const today = clamp(iso(new Date()));
+  $('#days').innerHTML = index.filter(x => x.d.startsWith(calMonth)).map(x => {
+    const dd = parse(x.d);
+    const isFeast = x.t && !/Sunday|Week|Fifty|Lent/.test(x.t) && !/^\s*$/.test(x.t);
+    return `<li><button data-d="${x.d}" class="${isFeast ? 'is-feast' : ''} ${x.d === today ? 'is-today' : ''}">
+      <span class="dd">${dd.toLocaleDateString('en-US', { weekday:'short' })} ${dd.getDate()}<small>${esc(x.c)}</small></span>
+      <span><span class="t">${esc(x.t || 'Daily readings')}</span><br><span class="g">Gospel: ${esc(x.g)}</span></span></button></li>`;
+  }).join('');
+  $('#days').querySelectorAll('button').forEach(b => b.onclick = () => { show(b.dataset.d); location.hash = 'today'; scrollTo(0, 0); });
+}
+function markCal() { calMonth = cur.slice(0, 7); renderMonths(); renderDays(); }
+
+// views
+function route() {
+  const v = (location.hash || '#today').slice(1);
+  const name = ['today','fathers','calendar','about','agpeya','settings'].includes(v) ? v : 'today';
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + name));
+  menu.querySelectorAll('a').forEach(a => a.setAttribute('aria-current', a.dataset.v === name));
+  $('#hero').style.display = (name === 'about' || name === 'calendar' || name === 'agpeya' || name === 'settings') ? 'none' : '';
+  if (name === 'agpeya') loadAgpeya();
+  if (name === 'calendar' && index.length) { renderMonths(); renderDays(); }
+}
+// ---------- Read aloud ----------
+const Reader = (() => {
+  const syn = window.speechSynthesis;
+  let q = [], i = 0, playing = false, paused = false, lock = null, token = 0;
+  let rate = Number(store.get('krate')) || 1;
+  const BOOKS = s => s.replace(/\b(\d) (Corinthians|Thessalonians|Timothy|Peter|John|Kings|Samuel|Chronicles)\b/g, (m, n, b) => ['', 'First', 'Second', 'Third'][+n] + ' ' + b);
+  const speakRef = l => BOOKS(l).replace(/(\d+):(\d+)-(\d+):(\d+)/g, 'chapter $1 verse $2 to chapter $3 verse $4').replace(/(\d+):([\d, ]+)-(\d+)/g, 'chapter $1, verses $2 to $3').replace(/(\d+):([\d, ]+)/g, 'chapter $1, verse $2').replace(/;/g, ', and');
+  const chunk = t => { const out = []; let cur = ''; for (const p of t.replace(/\s+/g, ' ').split(/(?<=[.;:!?])\s+/)) { if ((cur + ' ' + p).length > 220 && cur) { out.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; } if (cur) out.push(cur); return out; };
+  const add = (arr, g, text) => chunk(text).forEach(t => arr.push({ g, t }));
+  const verseText = v => v.map(x => x[2]).join(' ');
+  function readQ(sec, r, arr = []) {
+    const g = `${sec.name} · ${r.kind} · ${r.label}`;
+    add(arr, g, `${r.kind}. ${speakRef(r.label)}.`);
+    add(arr, g, verseText(r.verses));
+    if (r.kind === 'Gospel') add(arr, g, 'Glory be to God forever. Amen.');
+    return arr;
+  }
+  const secQ = sec => { const a = []; add(a, sec.name, `The readings of ${sec.name}.`); sec.readings.forEach(r => readQ(sec, r, a)); return a; };
+  const fathersQ = r => { const a = []; r.fathers.forEach(f => { const g = `${f.father} · on ${f.on}`; add(a, g, `${f.father}, on ${speakRef(f.on)}.`); add(a, g, f.text.replace(/ …$/, '.')); }); return a; };
+  const synQ = d => { const a = []; d.synaxarium.forEach(x => { add(a, 'Synaxarium · ' + x.title, x.title + '.'); x.paras.forEach(p => add(a, 'Synaxarium · ' + x.title, p)); }); return a; };
+  const dayQ = d => { const a = []; d.sections.forEach(s => a.push(...secQ(s))); return a; };
+  function hourQ(h, lp, sign) {
+    const a = [], P = (g, t) => add(a, g, t);
+    const ps = (p, g) => { P(g + ' · ' + p.label, p.label.replace(/Psalm (\d+) \((\d+)(:[\d-]+)?\)/, 'Psalm $1') + '.'); P(g + ' · ' + p.label, verseText(p.verses)); P(g + ' · ' + p.label, 'Alleluia.'); };
+    const gs = (r, g) => { P(g + ' · ' + r.label, 'The Holy Gospel, ' + speakRef(r.label) + '.'); P(g + ' · ' + r.label, verseText(r.verses)); P(g + ' · ' + r.label, 'Glory be to God forever. Amen.'); };
+    P(h.name + ' · Introduction', sign + ' Lord, have mercy. Lord, have mercy. Lord, have mercy. ' + lp);
+    P(h.name + ' · Thanksgiving', 'Now pray the Prayer of Thanksgiving from your Agpeya.');
+    ps(AG.psalm51, h.name);
+    if (h.watches) h.watches.forEach(w => { P(w.name, 'The ' + w.name + '.'); w.psalms.forEach(p => ps(p, w.name)); w.gospel.forEach(r => gs(r, w.name)); P(w.name + ' · Litanies', 'Now pray the Litanies of the ' + w.name + ' from your Agpeya.'); });
+    else { (h.extra || []).forEach(r => { P(h.name + ' · ' + r.label, r.label + '.'); P(h.name + ' · ' + r.label, verseText(r.verses)); }); h.psalms.forEach(p => ps(p, h.name)); h.gospel.forEach(r => gs(r, h.name)); P(h.name + ' · Litanies', 'Now pray the Litanies from your Agpeya.'); }
+    P('The Trisagion', 'Holy God, Holy Mighty, Holy Immortal, have mercy on us. Holy God, Holy Mighty, Holy Immortal, have mercy on us. Holy God, Holy Mighty, Holy Immortal, have mercy on us.');
+    if (h.creed) P('The Orthodox Creed', [...document.querySelectorAll('#hour .pr')].find(x => x.querySelector('h4')?.textContent === 'The Orthodox Creed')?.querySelector('.txt')?.textContent || '');
+    for (let k = 0; k < 41; k += 7) P('Lord, have mercy · 41 times', Array(Math.min(7, 41 - k)).fill('Lord, have mercy.').join(' '));
+    P('Holy, Holy, Holy', 'Holy, holy, holy, Lord of hosts; heaven and earth are full of Your glory and Your honour.');
+    P("The Lord's Prayer", lp);
+    P(h.name + ' · Absolution', 'Now pray the Absolution and the concluding prayer from your Agpeya. Amen.');
+    return a;
+  }
+  const ui = () => {
+    $('#player').hidden = !playing; document.body.classList.toggle('playing', playing);
+    $('#plPause').textContent = paused ? '▶' : '⏸'; $('#plPause').setAttribute('aria-label', paused ? 'Resume' : 'Pause');
+    $('#plSpeed').textContent = rate + '×';
+    if (q[i]) { $('#plG').textContent = q[i].g; $('#plT').textContent = q[i].t; }
+  };
+  const voice = () => { const vs = syn.getVoices(), name = store.get('kvoice'); return vs.find(v => v.name === name) || vs.find(v => /^en[-_]US/i.test(v.lang) && /google/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)); };
+  function next() {
+    if (!playing) return;
+    if (i >= q.length) { stop(); return; }
+    const my = ++token;
+    const u = new SpeechSynthesisUtterance(q[i].t);
+    const v = voice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = rate;
+    u.onend = () => { if (my !== token || paused) return; i++; ui(); next(); };
+    u.onerror = e => { if (my !== token) return; if (e.error === 'interrupted' || e.error === 'canceled') return; i++; next(); };
+    ui(); syn.speak(u);
+  }
+  async function wake() { try { lock = await navigator.wakeLock?.request('screen'); } catch (e) {} }
+  function play(queue) {
+    if (!syn) { alertBox('Reading aloud is not available in this browser.'); return; }
+    syn.cancel(); token++;
+    q = queue.filter(x => x.t && x.t.trim()); i = 0; playing = true; paused = false; wake(); ui(); next();
+  }
+  function stop() { playing = false; paused = false; token++; syn.cancel(); try { lock?.release(); } catch (e) {} lock = null; ui(); }
+  function toggle() {
+    if (!playing) return;
+    if (paused) { paused = false; token++; syn.cancel(); next(); }
+    else { paused = true; token++; syn.cancel(); }
+    ui();
+  }
+  function skip() { if (!playing) return; const g = q[i]?.g; let j = i; while (j < q.length && q[j].g === g) j++; i = j; paused = false; token++; syn.cancel(); next(); }
+  function speed() { const opts = [0.8, 0.9, 1, 1.1, 1.25]; rate = opts[(opts.indexOf(rate) + 1) % opts.length] || 1; store.set('krate', rate); if (playing && !paused) { token++; syn.cancel(); next(); } ui(); }
+  function alertBox(m) { $('#plG').textContent = m; $('#plT').textContent = ''; $('#player').hidden = false; setTimeout(() => { if (!playing) $('#player').hidden = true; }, 4000); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && playing) wake(); });
+  $('#plPause').onclick = toggle; $('#plNext').onclick = skip; $('#plStop').onclick = stop; $('#plSpeed').onclick = speed;
+  $('#listenDay').onclick = () => window.__day && play(dayQ(window.__day));
+  // voice picker in Settings
+  const fill = () => { const sel = $('#voiceSel'); if (!sel || !syn) return; const vs = syn.getVoices().filter(v => /^en/i.test(v.lang)); const cur = voice(); sel.innerHTML = vs.map(v => `<option ${cur && v.name === cur.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('') || '<option>Phone default voice</option>'; };
+  if (syn) { fill(); syn.onvoiceschanged = fill; }
+  $('#voiceSel')?.addEventListener('change', e => store.set('kvoice', e.target.value));
+  $('#voiceTest')?.addEventListener('click', () => play([{ g: 'Voice test', t: 'The Lord is my shepherd; I shall not want.' }]));
+  return { play, stop, readQ: (s, r) => readQ(s, r), secQ, fathersQ, synQ, hourQ };
+})();
+
+// ---------- Reminders ----------
+const REM = [['readings','Daily readings','07:00','7:00 AM','Time for today\'s Katameros readings, the Synaxarium and the words of the Fathers.'],
+  ['prime','Prime · First Hour','06:00','6:00 AM','Pray Prime: the Resurrection of Christ, the true Light.'],
+  ['terce','Terce · Third Hour','09:00','9:00 AM','Pray Terce: the descent of the Holy Spirit.'],
+  ['sext','Sext · Sixth Hour','12:00','12:00 PM','Pray Sext: the Crucifixion of our Lord.'],
+  ['none','None · Ninth Hour','15:00','3:00 PM','Pray None: the death of Christ on the Cross.'],
+  ['vespers','Vespers · Eleventh Hour','18:00','6:00 PM','Pray Vespers: the taking down from the Cross.'],
+  ['compline','Compline · Twelfth Hour','21:00','9:00 PM','Pray Compline: the burial of Christ.'],
+  ['veil','The Veil','22:00','10:00 PM','Pray the Veil: repentance before sleep.'],
+  ['midnight','Midnight','00:00','12:00 AM','Pray the Midnight prayer: watching for the Lord\'s coming.']];
+let remSel; try { remSel = JSON.parse(store.get('krem') || 'null'); } catch (e) {}
+if (!Array.isArray(remSel)) remSel = ['readings','prime','vespers','compline'];
+$('#remList').innerHTML = REM.map(r => `<li><img src="coptic-cross.png" alt=""><label><input type="checkbox" value="${r[0]}" ${remSel.includes(r[0]) ? 'checked' : ''}><b>${r[1]}</b></label><span>${r[3]}</span></li>`).join('');
+$('#remList').addEventListener('change', () => { remSel = [...$('#remList').querySelectorAll('input:checked')].map(i => i.value); store.set('krem', JSON.stringify(remSel)); });
+function ics() {
+  const d = new Date(), ds = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z';
+  const ev = REM.filter(r => remSel.includes(r[0])).map(r => [
+    'BEGIN:VEVENT', `UID:katameros-${r[0]}-${ds}@fathers`, `DTSTAMP:${stamp}`, `DTSTART:${ds}T${r[2].replace(':','')}00`, 'DURATION:PT15M', 'RRULE:FREQ=DAILY',
+    `SUMMARY:${r[0] === 'readings' ? 'Katameros readings' : 'Agpeya: ' + r[1]}`, `DESCRIPTION:${r[4].replace(/,/g,'\\,')}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${r[1]}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Katameros with the Fathers//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+let DL = null;
+(async () => {
+  for (let i = 0; i < 40 && !window.claude; i++) await new Promise(r => setTimeout(r, 250));
+  try { DL = window.claude ? await window.claude.use('downloads') : null; } catch (e) { DL = null; }
+
+})();
+$('#icsBtn').onclick = async () => {
+  if (!remSel.length) { $('#icsMsg').textContent = 'Choose at least one reminder first.'; return; }
+  if (!DL) {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics()], { type: 'text/calendar' }));
+      a.download = 'Prayer reminders.ics'; document.body.appendChild(a); a.click(); a.remove();
+      $('#icsMsg').textContent = 'Saved. Open "Prayer reminders.ics" from your downloads and add it to your calendar.';
+    } catch (e) { $('#icsMsg').textContent = 'The file could not be saved here. Set a daily alarm at the times above instead.'; }
+    return;
+  }
+  try { await DL.save({ filename: 'Prayer reminders.ics', data: new Blob([ics()], { type: 'text/calendar' }) }); $('#icsMsg').textContent = 'Saved. Open "Prayer reminders.ics" from your downloads and add it to your calendar.'; }
+  catch (e) {
+    const c = e && e.code;
+    $('#icsMsg').textContent = c === 'host_unavailable' ? 'This Claude app cannot save files. Open this page in your phone\'s web browser (Chrome) and tap the button there.'
+      : c === 'declined' ? 'Not saved. Tap the button again when you are ready.'
+      : c === 'rate_limited' ? 'Please wait a moment, then try again.'
+      : 'The file could not be saved here. Set a daily alarm at the times above instead.';
+  }
+};
+
+// ---------- Agpeya ----------
+let AG = null, curHour = null;
+function hourNow() {
+  const h = new Date().getHours();
+  return h < 5 ? 'midnight' : h < 8 ? 'prime' : h < 11 ? 'terce' : h < 14 ? 'sext' : h < 17 ? 'none' : h < 20 ? 'vespers' : 'compline';
+}
+async function loadAgpeya() {
+  if (!AG) {
+    $('#hour').innerHTML = '<p class="empty">Opening the Agpeya…</p>';
+    try { AG = await (await fetch('agpeya.json')).json(); } catch (e) { $('#hour').innerHTML = '<p class="empty">The Agpeya could not be loaded. Check your connection and try again.</p>'; return; }
+  }
+  if (!curHour) curHour = hourNow();
+  renderHours();
+}
+const pr = (title, body, rub) => `<div class="pr"><h4>${title}</h4><div class="txt">${body}</div>${rub ? `<div class="rub">${rub}</div>` : ''}</div>`;
+const ext = (title, link, note) => `<div class="ext"><div><h4>${esc(title)}</h4>${note ? `<div class="note" style="margin:2px 0 0">${esc(note)}</div>` : ''}</div><a href="${esc(link)}" target="_blank" rel="noopener">Open this prayer ›</a></div>`;
+const reading = (r, open) => `<details class="sec" ${open ? 'open' : ''}><summary><h3 style="font-size:19px">${esc(r.label)}</h3><span class="n">${esc(r.kind)}</span></summary><div class="rd ${r.kind === 'Gospel' ? 'gospel' : ''}">${verses(r.verses)}${r.kind === 'Psalm' ? '<div class="al">Alleluia.</div>' : ''}</div></details>`;
+function renderHours() {
+  $('#hrs').innerHTML = AG.hours.map(h => `<button data-h="${h.id}" aria-pressed="${h.id === curHour}">${esc(h.name)}<small>${esc(h.time)}</small></button>`).join('');
+  $('#hrs').querySelectorAll('button').forEach(b => b.onclick = () => { curHour = b.dataset.h; renderHours(); });
+  const h = AG.hours.find(x => x.id === curHour);
+  const lp = AG.lordsPrayer.map(v => v[2]).join(' ').replace(/\s+/g, ' ');
+  const sign = 'In the name of the Father, and of the Son, and of the Holy Spirit, one God. Amen.';
+  const kyrie = `<div class="kyrie"><button id="ky">Lord, have mercy</button><span class="ct" id="kyc">0</span><span class="note" style="margin:0">of 41</span><button class="rs" id="kyr">Reset</button></div>`;
+  const body = (psalms, gospels) => psalms.map(p => reading(p)).join('') + gospels.map(g => reading(g, true)).join('') + `<div class="al" style="font-style:normal">Glory be to God forever. Amen.</div>`;
+  let main = '';
+  if (h.watches) main = h.watches.map(w => `<div class="mg" style="margin-top:24px"><h2 style="font-size:24px">${esc(w.name)}</h2></div>` + body(w.psalms, w.gospel) + ext('The Litanies of the ' + w.name, h.link + (w.litanies || ''))).join('');
+  else main = (h.extra || []).map(r => reading(r, true)).join('') + `<div class="mg" style="margin-top:22px"><h2 style="font-size:24px">The Psalms</h2><span class="note" style="margin:0">${h.psalms.length} psalms</span></div>` + body(h.psalms, h.gospel) + ext('The Litanies', h.link + (h.frag?.litanies || ''));
+  const links = AG.hours.map(x => `<li><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)} · ${esc(x.sub)}</a>${x.id === h.id ? ' <span class="note" style="margin:0">(this hour)</span>' : ''}</li>`).join('');
+  $('#hour').innerHTML = `<div class="hhead"><div><h3>${esc(h.name)}</h3><div class="s">${esc(h.time)} · ${esc(h.sub)}</div><p>${esc(h.theme)}</p><p style="margin-top:12px"><button class="lbig" id="listenHour">▶ Listen to this hour</button></p></div><img src="coptic-cross.png" alt=""></div>`
+    + pr('Introduction to every hour', `<p>${sign}</p><p>Lord, have mercy. Lord, have mercy. Lord, have mercy.</p><p>${esc(lp)}</p>`, 'The Lord\'s Prayer · Matthew 6:9-13')
+    + ext('The Prayer of Thanksgiving', h.link + (h.frag?.thanks || ''), 'Said at the beginning of every hour')
+    + reading(AG.psalm51)
+    + main
+    + pr('The Trisagion', '<p>Holy God, Holy Mighty, Holy Immortal, have mercy on us.</p>', 'Said three times')
+    + (h.creed ? pr('The Orthodox Creed', `<p>We believe in one God, God the Father, the Almighty, Maker of heaven and earth, and of all things visible and invisible.</p><p>We believe in one Lord, Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages; Light of Light, true God of true God; begotten, not made; of one essence with the Father; by whom all things were made; who for us men and for our salvation came down from heaven, and was incarnate of the Holy Spirit and of the Virgin Mary, and became man; and was crucified for us under Pontius Pilate, and suffered, and was buried; and on the third day He rose from the dead, according to the Scriptures; and ascended into heaven, and sits at the right hand of the Father; and He shall come again in glory to judge the living and the dead; whose kingdom shall have no end.</p><p>Yes, we believe in the Holy Spirit, the Lord, the Giver of Life, who proceeds from the Father; who with the Father and the Son is worshipped and glorified; who spoke by the prophets.</p><p>And in one, holy, catholic and apostolic Church. We confess one baptism for the remission of sins. We look for the resurrection of the dead, and the life of the age to come. Amen.</p>`, 'The Creed of Nicaea and Constantinople') : '')
+    + pr('Lord, have mercy · 41 times', '<p>Tap once for each as you pray: thirty-nine for the lashes our Lord bore, one for the crown of thorns and one for the spear.</p>' + kyrie)
+    + pr('Holy, Holy, Holy', '<p>Holy, holy, holy, Lord of hosts; heaven and earth are full of Your glory and Your honour.</p>', 'Isaiah 6:3')
+    + pr('The Lord\'s Prayer', `<p>${esc(lp)}</p>`)
+    + ext('The Absolution', h.link + (h.frag?.absolution || ''), 'For the hour')
+    + ext('Concluding prayer for every hour', h.link + (h.frag?.conclusion || ''))
+    + `<div class="ext" style="display:block"><h4>Links</h4><p class="note" style="margin:4px 0 8px">The full Agpeya at Agpeya.org, for every hour:</p><ul style="margin:0;padding-left:20px;line-height:2">${links}</ul></div>`;
+  $('#listenHour').onclick = () => Reader.play(Reader.hourQ(h, lp, sign));
+  let n = 0;
+  $('#ky').onclick = () => { n = Math.min(41, n + 1); $('#kyc').textContent = n; if (n === 41) $('#ky').textContent = 'Amen'; };
+  $('#kyr').onclick = () => { n = 0; $('#kyc').textContent = 0; $('#ky').textContent = 'Lord, have mercy'; };
+}
+
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+route();
+show(cur);
+fetch('days/index.json').then(r => r.json()).then(j => { index = j; markCal(); }).catch(() => {});
+}
+</script>
+<script>
+{
+  // Offline support and install
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(async () => {
+      await navigator.serviceWorker.ready;
+      const stat = document.getElementById('offStat');
+      try {
+        const idx = await (await fetch('days/index.json')).json();
+        const cache = await caches.open('katameros-data-v1');
+        const today = new Date(); const t = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+        const order = [...idx.filter(x => x.d >= t), ...idx.filter(x => x.d < t)].map(x => `days/${x.d}.json`);
+        let have = 0;
+        for (const u of order) if (await cache.match(u)) have++;
+        const show = () => { stat.textContent = have >= order.length ? `All ${order.length} days ✓` : `${have} of ${order.length} days`; };
+        show();
+        for (const u of order) {
+          if (await cache.match(u)) continue;
+          try { const r = await fetch(u); if (r.ok) { await cache.put(u, r); have++; show(); } } catch (e) { stat.textContent = `${have} of ${order.length} days · will finish when online`; break; }
+          await new Promise(r => setTimeout(r, 40));
+        }
+      } catch (e) { stat.textContent = 'Available after the first visit online'; }
+    }).catch(() => { const st = document.getElementById('offStat'); if (st) st.textContent = 'Not available in this browser'; });
+  } else { const st = document.getElementById('offStat'); if (st) st.textContent = 'Not available in this browser'; }
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.getElementById('instBox').hidden = false; });
+  document.getElementById('instBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; document.getElementById('instBox').hidden = true; };
+  if (matchMedia('(display-mode: standalone)').matches) document.getElementById('instHelp').textContent = 'Installed on this phone ✓';
+}
+</script>
+</body>
+</html>
