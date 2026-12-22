@@ -38,6 +38,8 @@ button{cursor:pointer}
 body.playing main{padding-bottom:120px}
 .speaking{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.agrow{display:flex;align-items:center;gap:8px}.agrow>button[data-ag]{flex:1;min-width:0}
+.agb .agrow .lb{width:44px;min-width:44px;flex:0 0 44px;height:44px;padding:0!important;justify-content:center;background:var(--bg);color:var(--blue2);border:1px solid var(--line);border-radius:50%;font-weight:400}
 </style>
 </head>
 <body>
@@ -467,7 +469,7 @@ async function show(s) {
   };
   const agBtns = n => { const l = agFor(n); return l.length ? `<div class="agb">${l.map(h => `<button data-ag="${h}"><img src="coptic-cross.png" alt="">Agpeya · ${HN[h]} · ${HT[h]}</button>`).join('')}</div>` : ''; };
   const agSec = `<details class="sec" id="agSec"><summary><h3>Agpeya<span style="display:block;font-size:.72em;opacity:.85;margin-top:2px">Book of Hours</span></h3><span class="n">8 hours</span></summary>
-    <div class="agb">${['prime','terce','sext','none','vespers','compline','veil','midnight'].map(h => `<button data-ag="${h}"><img src="coptic-cross.png" alt=""><span style="flex:1;text-align:left">${HN[h]}</span><span style="font-weight:400;opacity:.85">${HT[h]}</span></button>`).join('')}</div></details>`;
+    <div class="agb">${['prime','terce','sext','none','vespers','compline','veil','midnight'].map(h => `<div class="agrow"><button data-ag="${h}"><img src="coptic-cross.png" alt=""><span style="flex:1;text-align:left">${HN[h]}</span><span style="font-weight:400;opacity:.85">${HT[h]}</span></button><button class="lb" data-agl="${h}" aria-label="Listen to ${HN[h]}">▶</button></div>`).join('')}</div></details>`;
   $('#sections').innerHTML = agSec + d.sections.map((sec, si) => `<details class="sec" ${sec.name === 'Liturgy' || d.sections.length === 1 ? 'open' : ''}>
     <summary><h3>${esc(sec.name)}</h3><span class="n">${sec.readings.length} reading${sec.readings.length > 1 ? 's' : ''}</span><button class="lb" data-ls="${si}" aria-label="Listen to ${esc(sec.name)}">▶</button></summary>
     ${sec.readings.map((r, ri) => `<details class="rdb ${kinds[r.kind] || ''}"><summary><span class="bt">${esc(r.kind)}<span class="rf2">${esc(r.label)}</span></span><button class="lb" data-lr="${si}.${ri}" aria-label="Listen to ${esc(r.label)}">▶</button></summary><div class="rd ${kinds[r.kind] || ''}">${verses(r.verses)}</div></details>${(r.fathers || []).length ? `<details class="fb"><summary><span class="bt2"><img src="coptic-cross.png" alt="">From the Fathers</span><span class="fn">${r.fathers.length} ${r.fathers.length > 1 ? 'passages' : 'passage'}</span></summary><div class="fbody"><p style="margin:4px 0 0"><button class="lbig" data-lf="${si}.${ri}">▶ Listen to the Fathers</button></p>${fatherCards(r.fathers)}</div></details>` : ''}`).join('')}
@@ -477,6 +479,7 @@ async function show(s) {
   </details>` : '');
 
   document.querySelectorAll('[data-ag]').forEach(b => b.onclick = () => { curHour = b.dataset.ag; location.hash = 'agpeya'; scrollTo(0, 0); });
+  document.querySelectorAll('[data-agl]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); curHour = b.dataset.agl; listenAfter = true; if (location.hash === '#agpeya') loadAgpeya(); else location.hash = 'agpeya'; scrollTo(0, 0); });
   window.__day = d;
   const stop = e => { e.preventDefault(); e.stopPropagation(); };
   document.querySelectorAll('[data-ls]').forEach(b => b.onclick = e => { stop(e); Reader.play(Reader.secQ(d.sections[+b.dataset.ls])); });
@@ -709,6 +712,7 @@ function hourNow() {
   const h = new Date().getHours();
   return h < 5 ? 'midnight' : h < 8 ? 'prime' : h < 11 ? 'terce' : h < 14 ? 'sext' : h < 17 ? 'none' : h < 20 ? 'vespers' : 'compline';
 }
+let listenAfter = false;
 async function loadAgpeya() {
   if (!AG) {
     $('#hour').innerHTML = '<p class="empty">Opening the Agpeya…</p>';
@@ -716,6 +720,7 @@ async function loadAgpeya() {
   }
   if (!curHour) curHour = hourNow();
   renderHours();
+  if (listenAfter) { listenAfter = false; const lb = $('#listenHour'); if (lb) lb.click(); }
 }
 const pr = (title, body, rub) => `<div class="pr"><h4>${title}</h4><div class="txt">${body}</div>${rub ? `<div class="rub">${rub}</div>` : ''}</div>`;
 const ext = (title, link, note) => `<div class="ext"><div><h4>${esc(title)}</h4>${note ? `<div class="note" style="margin:2px 0 0">${esc(note)}</div>` : ''}</div><a href="${esc(link)}" target="_blank" rel="noopener">Open this prayer ›</a></div>`;
