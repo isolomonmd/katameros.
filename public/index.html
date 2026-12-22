@@ -69,6 +69,7 @@ body.playing main{padding-bottom:120px}
     <a href="#feasts" data-v="feasts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M6 9h12"/><circle cx="12" cy="9" r="2"/></svg>Feasts &amp; fasts</a>
     <a href="#calendar" data-v="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
     <a href="#settings" data-v="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; reminders</a>
+    <a href="#notes" data-v="notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Notes</a>
     <a href="#about" data-v="about"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About this app</a>
     <div class="sz">Text size <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button></div>
   </nav>
@@ -134,6 +135,10 @@ main{padding:22px 0 60px}
 .rd .ref{font-family:Marcellus,serif;font-size:20px;margin:2px 0 8px}
 .rd.gospel{background:var(--card)}
 .txt{font-family:"Source Serif 4",Georgia,serif;font-size:var(--fs);line-height:1.65;max-width:68ch}
+.txt h3{font-family:Marcellus,serif;color:var(--blue);font-size:1.2em;margin:26px 0 8px}
+.txt h3:first-child{margin-top:4px}
+.txt ul{padding-left:1.2em;margin:6px 0 14px}
+.txt li{margin:6px 0}
 .txt sup{color:var(--soft);font-family:"Source Sans 3",sans-serif;font-size:.62em;font-weight:700;margin-right:3px}
 .txt .ch{display:block;font-family:"Source Sans 3",sans-serif;font-size:13px;color:var(--soft);margin:8px 0 2px;font-weight:700}
 .empty{color:var(--soft);font-style:italic}
@@ -304,6 +309,42 @@ main{padding:22px 0 60px}
     <div class="set"><b>Text size</b><button id="smaller2" aria-label="Smaller text">A−</button><span id="fsv"></span><button id="bigger2" aria-label="Larger text">A+</button></div>
   </div>
 
+  <div class="view" id="v-notes">
+    <div class="mg"><h2>Notes</h2><a href="#today">‹ Readings</a></div>
+    <div class="txt">
+      <h3>The liturgical tune of each day</h3>
+      <p>Each day shows the tune (lahn) the Liturgy and hymns are prayed in. The app works it out from the Coptic date and the date of Easter, so it stays correct every year.</p>
+      <ul>
+        <li><b>Sorrowful</b> — Holy Week (Monday through Bright Saturday), and funerals.</li>
+        <li><b>Shaanin (Palm Sunday tune)</b> — Palm Sunday and both Feasts of the Cross (17–19 Thout and 10 Paremhat).</li>
+        <li><b>Joyful</b> — the seven major and seven minor feasts of the Lord, the Holy Fifty Days from the Resurrection to Pentecost, and the Nayrouz season. The Nativity is shown as Joyful with Kiahk hymns.</li>
+        <li><b>The 29th of each Coptic month</b> — Joyful, for the Annunciation, Nativity and Resurrection, except in Tobe and Meshir.</li>
+        <li><b>Lenten</b> — Great Lent and the Fast and Feast of Jonah. The app shows whether the weekday or the weekend rite applies.</li>
+        <li><b>Kiahk</b> — the month of Kiahk.</li>
+        <li><b>Annual</b> — every other day.</li>
+        <li><b>Adam or Watos day</b> — Adam for Sunday through Tuesday, Watos for Wednesday through Saturday.</li>
+      </ul>
+      <p><b>Days to check with your parish:</b></p>
+      <ul>
+        <li>The Nayrouz season is shown as 1–16 Thout, ending the day before the Feast of the Cross.</li>
+        <li>Lazarus Saturday is shown with the Lenten tune.</li>
+        <li>Bright Saturday is shown as Sorrowful.</li>
+      </ul>
+      <p>Parish practice can differ. If yours does any of these differently, ask Claude to change them.</p>
+
+      <h3>Yearly update schedule</h3>
+      <ul>
+        <li><b>When:</b> every September 1, around Nayrouz (the Coptic New Year). The first update is September 1, 2027.</li>
+        <li><b>What it does:</b> adds one more year of daily readings (the Katameros, the Fathers and the Synaxarium), so the app always stays a year ahead, and extends the Feasts &amp; fasts list. It checks a few dates against katameros.app, then updates both this app on Cloudflare and the copy in Claude.</li>
+        <li><b>Right now:</b> readings run through December 31, 2028, and Feasts &amp; fasts run through 2029. After the 2027 update, readings will run through 2029.</li>
+        <li><b>Notice:</b> when each update finishes, one notification with a short summary comes to your phone from the Claude app, if its notifications are on. The old prayer reminders stay off.</li>
+        <li><b>Approval:</b> the update runs on its own; nothing needs to be approved.</li>
+        <li><b>To change or stop it:</b> ask Claude.</li>
+        <li><b>After an update:</b> if the app on your phone still shows the old dates, close it and open it again.</li>
+      </ul>
+    </div>
+  </div>
+
   <div class="view" id="v-about">
     <div class="mg"><h2>About this app</h2><a href="#today">‹ Readings</a></div>
     <div class="txt">
@@ -401,7 +442,7 @@ async function show(s) {
   $('#period').textContent = d.title ? '' : (d.period || '');
   $('#about').textContent = d.about || '';
   { const tn = tuneFor(cur, c); const el = $('#tune'); el.hidden = false;
-    el.innerHTML = `<b>Tune:</b> ${esc(tn.tune)}${tn.why ? ` <span>· ${esc(tn.why)}</span>` : ''}${tn.day ? ` <span>· ${esc(tn.day)}</span>` : ''}`; }
+    el.innerHTML = `<b>Tune:</b> ${esc(tn.tune)}${tn.why ? ` <span>· ${esc(tn.why)}</span>` : ''}${tn.day ? ` <span>· ${esc(tn.day)}</span>` : ''} <a href="#notes" style="color:var(--gold);font-size:14px;font-weight:600">About tunes ›</a>`; }
   $('#saints').innerHTML = (d.saints || []).map((t, i) => `<a href="#today" data-syn="${i}">${esc(t)}</a>`).join('');
   $('#saints').querySelectorAll('[data-syn]').forEach(a => a.onclick = e => {
     e.preventDefault(); if (location.hash !== '#today') location.hash = 'today';
@@ -490,10 +531,10 @@ function markCal() { calMonth = cur.slice(0, 7); renderMonths(); renderDays(); }
 // views
 function route() {
   const v = (location.hash || '#today').slice(1);
-  const name = ['today','fathers','calendar','about','agpeya','settings','feasts'].includes(v) ? v : 'today';
+  const name = ['today','fathers','calendar','about','agpeya','settings','feasts','notes'].includes(v) ? v : 'today';
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + name));
   menu.querySelectorAll('a').forEach(a => a.setAttribute('aria-current', a.dataset.v === name));
-  $('#hero').style.display = (name === 'about' || name === 'calendar' || name === 'agpeya' || name === 'settings' || name === 'feasts') ? 'none' : '';
+  $('#hero').style.display = (name === 'about' || name === 'calendar' || name === 'agpeya' || name === 'settings' || name === 'feasts' || name === 'notes') ? 'none' : '';
   if (name === 'agpeya') loadAgpeya();
   if (name === 'feasts') renderFeasts();
   if (name === 'calendar' && index.length) { renderMonths(); renderDays(); }

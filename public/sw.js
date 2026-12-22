@@ -1,5 +1,5 @@
 // Katameros with the Fathers — offline support
-const SHELL = 'katameros-shell-v4';
+const SHELL = 'katameros-shell-v5';
 const DATA = 'katameros-data-v1';
 const SHELL_FILES = ['./', './index.html', './agpeya.json', './days/index.json', './coptic-cross.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 

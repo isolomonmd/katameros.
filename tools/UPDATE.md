@@ -23,3 +23,6 @@ and the Feasts & fasts list one year beyond that.
 Also update the copy of the app inside Claude (artifact NVxqh8du7qfdP1o9zQncx8) with the same index.html,
 days/index.json and months/ files, in mode "replace" keeping agpeya.json and coptic-cross.png
 (an artifact can hold at most 512 files, which is why readings are bundled by month).
+
+## Notes page
+After each yearly update, edit the "Right now" line in the Notes page (id="v-notes") of public/index.html and of the Claude copy, so it names the new last reading date and the new last feasts year.
