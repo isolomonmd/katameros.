@@ -1,5 +1,5 @@
 // Katameros with the Fathers — offline support
-const SHELL = 'katameros-shell-v2';
+const SHELL = 'katameros-shell-v3';
 const DATA = 'katameros-data-v1';
 const SHELL_FILES = ['./', './index.html', './agpeya.json', './days/index.json', './coptic-cross.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     // Day files: cache first (they never change). App shell: network first so updates arrive.
-    if (url.pathname.includes('/days/') && !url.pathname.endsWith('index.json')) {
+    if (url.pathname.includes('/months/') || (url.pathname.includes('/days/') && !url.pathname.endsWith('index.json'))) {
       e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
     } else {
       e.respondWith(fetch(req).then(r => { if (r.ok) caches.open(SHELL).then(c => c.put(req, r.clone())); return r; })

@@ -350,7 +350,9 @@ mb.onclick = () => { const o = menu.classList.toggle('open'); mb.setAttribute('a
 menu.addEventListener('click', e => { if (e.target.closest('a')) { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
 
 async function getDay(s) {
-  if (!cache[s]) cache[s] = fetch(`days/${s}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const m = s.slice(0, 7);
+  if (!cache[m]) cache[m] = fetch(`months/${m}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  if (!cache[s]) cache[s] = cache[m].then(o => { if (!o[s]) throw new Error('missing'); return o[s]; });
   return cache[s];
 }
 
@@ -716,14 +718,14 @@ fetch('days/index.json').then(r => r.json()).then(j => { index = j; markCal(); }
         const idx = await (await fetch('days/index.json')).json();
         const cache = await caches.open('katameros-data-v1');
         const today = new Date(); const t = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-        const order = [...idx.filter(x => x.d >= t), ...idx.filter(x => x.d < t)].map(x => `days/${x.d}.json`);
+        const order = [...new Set([...idx.filter(x => x.d >= t), ...idx.filter(x => x.d < t)].map(x => `months/${x.d.slice(0, 7)}.json`))];
         let have = 0;
         for (const u of order) if (await cache.match(u)) have++;
-        const show = () => { stat.textContent = have >= order.length ? `All ${order.length} days ✓` : `${have} of ${order.length} days`; };
+        const show = () => { stat.textContent = have >= order.length ? `All ${idx.length} days ✓` : `${have} of ${order.length} months`; };
         show();
         for (const u of order) {
           if (await cache.match(u)) continue;
-          try { const r = await fetch(u); if (r.ok) { await cache.put(u, r); have++; show(); } } catch (e) { stat.textContent = `${have} of ${order.length} days · will finish when online`; break; }
+          try { const r = await fetch(u); if (r.ok) { await cache.put(u, r); have++; show(); } } catch (e) { stat.textContent = `${have} of ${order.length} months · will finish when online`; break; }
           await new Promise(r => setTimeout(r, 40));
         }
       } catch (e) { stat.textContent = 'Available after the first visit online'; }
