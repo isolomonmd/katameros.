@@ -66,6 +66,7 @@ body.playing main{padding-bottom:120px}
     <a href="#today" data-v="today"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 8h14"/></svg>Today's readings</a>
     <a href="#fathers" data-v="fathers"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg>Words of the Fathers</a>
     <a href="#agpeya" data-v="agpeya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Agpeya · Book of Hours</a>
+    <a href="#feasts" data-v="feasts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M6 9h12"/><circle cx="12" cy="9" r="2"/></svg>Feasts &amp; fasts</a>
     <a href="#calendar" data-v="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
     <a href="#settings" data-v="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; reminders</a>
     <a href="#about" data-v="about"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About this app</a>
@@ -220,6 +221,35 @@ main{padding:22px 0 60px}
   </div>
 
 <style>
+.fy{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.fy button{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+.fy button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.fnext{background:var(--blue);color:#fff;border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.fnext b{color:var(--gold)}
+.fkey{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:var(--soft)}
+.fm{font-family:Marcellus,serif;font-size:20px;margin:18px 0 6px;color:var(--red)}
+.fl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fl li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:start}
+.fl li:first-child{border-top:0}
+.fl li.past{opacity:.55}
+.fl .fd{font-weight:700;line-height:1.25}
+.fl .fd small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.fl .fn{font-family:Marcellus,serif;font-size:18px;line-height:1.25}
+.fl .fx{font-size:14px;color:var(--soft);margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px}
+.tag.major{background:var(--gold);color:#142c57}.tag.minor{background:#d9e4f7;color:#142c57}.tag.fast{background:#efe3f5;color:#5b2a75}.tag.other{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.fl button.go{all:unset;cursor:pointer;color:var(--blue2);font-weight:700;font-size:14px;display:inline-block;margin-top:6px;min-height:28px}
+</style>
+  <div class="view" id="v-feasts">
+    <div class="mg"><h2>Feasts &amp; fasts</h2><a href="#today">‹ Readings</a></div>
+    <div id="fNext"></div>
+    <div class="fy" id="fYears" role="group" aria-label="Year"></div>
+    <div class="fkey"><span class="tag major">Major feast of the Lord</span><span class="tag minor">Minor feast of the Lord</span><span class="tag fast">Fast</span><span class="tag other">Other feast</span></div>
+    <div id="fList"></div>
+    <p class="note">Dates follow the Coptic calendar and the Coptic (Alexandrian) date of Easter. The Nativity is kept on January 7. Wednesdays and Fridays are also fast days through the year, except during the Holy Fifty Days and on the feasts of the Nativity and Theophany. Follow your own parish for local customs.</p>
+  </div>
+
+<style>
 .months{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x mandatory}
 .months button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg);border-radius:999px;height:44px;padding:0 16px;font-weight:600}
 .months button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -280,6 +310,7 @@ main{padding:22px 0 60px}
       <p>Scripture is quoted from the King James Version, with the Apocrypha for the deuterocanonical readings, which is in the public domain. Psalm numbers follow the Hebrew numbering used in English Bibles.</p>
       <p>The Agpeya, the Coptic Book of Hours, opens at the hour of the day: Prime, Terce, Sext, None, Vespers, Compline, the Veil and the three watches of Midnight, each with its Psalms and Gospel in full, the Trisagion, the Creed, and a counter for the forty-one "Lord, have mercy." The Thanksgiving, Litanies and Absolutions open in their exact words in the complete Agpeya at Agpeya.org, and every hour is linked at the bottom.</p>
       <p class="note" id="appVersion">App version: December 19, 2026.</p>
+      <p>Feasts &amp; fasts lists the Lord's feasts, the feasts of St. Mary and the Apostles, the Coptic New Year, and the Church's fasting seasons through 2028.</p>
       <p>Always follow your own parish's printed Katameros or the guidance of your priest where they differ.</p>
     </div>
   </div>
@@ -451,11 +482,12 @@ function markCal() { calMonth = cur.slice(0, 7); renderMonths(); renderDays(); }
 // views
 function route() {
   const v = (location.hash || '#today').slice(1);
-  const name = ['today','fathers','calendar','about','agpeya','settings'].includes(v) ? v : 'today';
+  const name = ['today','fathers','calendar','about','agpeya','settings','feasts'].includes(v) ? v : 'today';
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + name));
   menu.querySelectorAll('a').forEach(a => a.setAttribute('aria-current', a.dataset.v === name));
-  $('#hero').style.display = (name === 'about' || name === 'calendar' || name === 'agpeya' || name === 'settings') ? 'none' : '';
+  $('#hero').style.display = (name === 'about' || name === 'calendar' || name === 'agpeya' || name === 'settings' || name === 'feasts') ? 'none' : '';
   if (name === 'agpeya') loadAgpeya();
+  if (name === 'feasts') renderFeasts();
   if (name === 'calendar' && index.length) { renderMonths(); renderDays(); }
 }
 // ---------- Read aloud ----------
@@ -590,6 +622,34 @@ $('#icsBtn').onclick = async () => {
       : 'The file could not be saved here. Set a daily alarm at the times above instead.';
   }
 };
+
+// ---------- Feasts & fasts ----------
+const FEASTS = [{"d":"2026-11-25","e":"2027-01-06","n":"Nativity Fast (Advent)","k":"fast","note":"43 days, through the eve of Christmas","c":"Hathor 16"},{"d":"2027-01-07","e":null,"n":"Feast of the Nativity (Christmas)","k":"major","note":"Kiahk 29 is kept on January 7","c":"Kiahk 29"},{"d":"2027-01-14","e":null,"n":"Feast of the Circumcision","k":"minor","note":"","c":"Tobi 6"},{"d":"2027-01-19","e":null,"n":"Feast of the Theophany (Epiphany)","k":"major","note":"Baptism of the Lord","c":"Tobi 11"},{"d":"2027-01-21","e":null,"n":"Wedding at Cana of Galilee","k":"minor","note":"","c":"Tobi 13"},{"d":"2027-02-15","e":null,"n":"Entrance of the Lord into the Temple","k":"minor","note":"","c":"Meshir 8"},{"d":"2027-02-22","e":"2027-02-24","n":"Fast of Nineveh (Jonah)","k":"fast","note":"Three days of fasting","c":"Meshir 15"},{"d":"2027-02-25","e":null,"n":"Jonah's Passover","k":"minor","note":"","c":"Meshir 18"},{"d":"2027-03-08","e":"2027-05-01","n":"Great Lent","k":"fast","note":"55 days, through Holy Week","c":"Meshir 29"},{"d":"2027-03-19","e":null,"n":"Feast of the Cross","k":"minor","note":"Second feast of the Cross","c":"Paremhat 10"},{"d":"2027-04-07","e":null,"n":"Feast of the Annunciation","k":"major","note":"","c":"Paremhat 29"},{"d":"2027-04-24","e":null,"n":"Lazarus Saturday","k":"minor","note":"","c":"Parmouti 16"},{"d":"2027-04-25","e":null,"n":"Palm Sunday","k":"major","note":"Entry of the Lord into Jerusalem","c":"Parmouti 17"},{"d":"2027-04-26","e":"2027-05-01","n":"Holy Pascha Week","k":"fast","note":"Monday to Saturday of Holy Week","c":"Parmouti 18"},{"d":"2027-04-29","e":null,"n":"Covenant Thursday","k":"minor","note":"","c":"Parmouti 21"},{"d":"2027-04-30","e":null,"n":"Good Friday","k":"minor","note":"","c":"Parmouti 22"},{"d":"2027-05-02","e":null,"n":"Feast of the Resurrection (Easter)","k":"major","note":"","c":"Parmouti 24"},{"d":"2027-05-03","e":null,"n":"Sham El-Nessim","k":"other","note":"Easter Monday","c":"Parmouti 25"},{"d":"2027-05-09","e":null,"n":"Thomas Sunday","k":"minor","note":"","c":"Pashons 1"},{"d":"2027-06-01","e":null,"n":"Entry of the Lord into Egypt","k":"minor","note":"","c":"Pashons 24"},{"d":"2027-06-10","e":null,"n":"Feast of the Ascension","k":"major","note":"","c":"Paoni 3"},{"d":"2027-06-20","e":null,"n":"Feast of Pentecost","k":"major","note":"","c":"Paoni 13"},{"d":"2027-06-21","e":"2027-07-11","n":"Apostles' Fast","k":"fast","note":"Ends on the eve of the Apostles' Feast","c":"Paoni 14"},{"d":"2027-07-12","e":null,"n":"Feast of the Apostles (Sts. Peter and Paul)","k":"other","note":"","c":"Epip 5"},{"d":"2027-08-07","e":"2027-08-21","n":"St. Mary's Fast","k":"fast","note":"Fifteen days","c":"Mesori 1"},{"d":"2027-08-19","e":null,"n":"Feast of the Transfiguration","k":"minor","note":"","c":"Mesori 13"},{"d":"2027-08-22","e":null,"n":"Assumption of St. Mary","k":"other","note":"","c":"Mesori 16"},{"d":"2027-09-12","e":null,"n":"Coptic New Year (Feast of El-Nayrouz)","k":"other","note":"Coptic year 1744 begins","c":"Thout 1"},{"d":"2027-09-28","e":null,"n":"Feast of the Cross","k":"minor","note":"First feast of the Cross","c":"Thout 17"},{"d":"2027-11-26","e":"2028-01-06","n":"Nativity Fast (Advent)","k":"fast","note":"43 days, through the eve of Christmas","c":"Hathor 16"},{"d":"2028-01-07","e":null,"n":"Feast of the Nativity (Christmas)","k":"major","note":"Kiahk 29 is kept on January 7","c":"Kiahk 28"},{"d":"2028-01-15","e":null,"n":"Feast of the Circumcision","k":"minor","note":"","c":"Tobi 6"},{"d":"2028-01-20","e":null,"n":"Feast of the Theophany (Epiphany)","k":"major","note":"Baptism of the Lord","c":"Tobi 11"},{"d":"2028-01-22","e":null,"n":"Wedding at Cana of Galilee","k":"minor","note":"","c":"Tobi 13"},{"d":"2028-02-07","e":"2028-02-09","n":"Fast of Nineveh (Jonah)","k":"fast","note":"Three days of fasting","c":"Tobi 29"},{"d":"2028-02-10","e":null,"n":"Jonah's Passover","k":"minor","note":"","c":"Meshir 2"},{"d":"2028-02-16","e":null,"n":"Entrance of the Lord into the Temple","k":"minor","note":"","c":"Meshir 8"},{"d":"2028-02-21","e":"2028-04-15","n":"Great Lent","k":"fast","note":"55 days, through Holy Week","c":"Meshir 13"},{"d":"2028-03-19","e":null,"n":"Feast of the Cross","k":"minor","note":"Second feast of the Cross","c":"Paremhat 10"},{"d":"2028-04-07","e":null,"n":"Feast of the Annunciation","k":"major","note":"","c":"Paremhat 29"},{"d":"2028-04-08","e":null,"n":"Lazarus Saturday","k":"minor","note":"","c":"Paremhat 30"},{"d":"2028-04-09","e":null,"n":"Palm Sunday","k":"major","note":"Entry of the Lord into Jerusalem","c":"Parmouti 1"},{"d":"2028-04-10","e":"2028-04-15","n":"Holy Pascha Week","k":"fast","note":"Monday to Saturday of Holy Week","c":"Parmouti 2"},{"d":"2028-04-13","e":null,"n":"Covenant Thursday","k":"minor","note":"","c":"Parmouti 5"},{"d":"2028-04-14","e":null,"n":"Good Friday","k":"minor","note":"","c":"Parmouti 6"},{"d":"2028-04-16","e":null,"n":"Feast of the Resurrection (Easter)","k":"major","note":"","c":"Parmouti 8"},{"d":"2028-04-17","e":null,"n":"Sham El-Nessim","k":"other","note":"Easter Monday","c":"Parmouti 9"},{"d":"2028-04-23","e":null,"n":"Thomas Sunday","k":"minor","note":"","c":"Parmouti 15"},{"d":"2028-05-25","e":null,"n":"Feast of the Ascension","k":"major","note":"","c":"Pashons 17"},{"d":"2028-06-01","e":null,"n":"Entry of the Lord into Egypt","k":"minor","note":"","c":"Pashons 24"},{"d":"2028-06-04","e":null,"n":"Feast of Pentecost","k":"major","note":"","c":"Pashons 27"},{"d":"2028-06-05","e":"2028-07-11","n":"Apostles' Fast","k":"fast","note":"Ends on the eve of the Apostles' Feast","c":"Pashons 28"},{"d":"2028-07-12","e":null,"n":"Feast of the Apostles (Sts. Peter and Paul)","k":"other","note":"","c":"Epip 5"},{"d":"2028-08-07","e":"2028-08-21","n":"St. Mary's Fast","k":"fast","note":"Fifteen days","c":"Mesori 1"},{"d":"2028-08-19","e":null,"n":"Feast of the Transfiguration","k":"minor","note":"","c":"Mesori 13"},{"d":"2028-08-22","e":null,"n":"Assumption of St. Mary","k":"other","note":"","c":"Mesori 16"},{"d":"2028-09-11","e":null,"n":"Coptic New Year (Feast of El-Nayrouz)","k":"other","note":"Coptic year 1745 begins","c":"Thout 1"},{"d":"2028-09-27","e":null,"n":"Feast of the Cross","k":"minor","note":"First feast of the Cross","c":"Thout 17"},{"d":"2028-11-25","e":"2029-01-06","n":"Nativity Fast (Advent)","k":"fast","note":"43 days, through the eve of Christmas","c":"Hathor 16"}];
+const KIND = { major:'Major feast', minor:'Minor feast', fast:'Fast', other:'Feast' };
+let fYear = null;
+function renderFeasts() {
+  const today = iso(new Date());
+  const years = [...new Set(FEASTS.map(f => f.d.slice(0, 4)).filter(y => y >= today.slice(0, 4)))];
+  if (!fYear) fYear = years.includes('2027') && today < '2027-01-01' ? '2027' : today.slice(0, 4);
+  const up = FEASTS.find(f => f.k !== 'fast' && f.d >= today);
+  const now = FEASTS.filter(f => f.k === 'fast' && f.d <= today && f.e >= today);
+  const days = s => Math.round((parse(s) - parse(today)) / 864e5);
+  const fmt = (s, o) => parse(s).toLocaleDateString('en-US', o || { month:'short', day:'numeric' });
+  $('#fNext').innerHTML = `<div class="fnext">${up ? `Next feast: <b>${esc(up.n)}</b> · ${fmt(up.d, { weekday:'long', month:'long', day:'numeric' })}${days(up.d) === 0 ? ' · today' : days(up.d) === 1 ? ' · tomorrow' : ` · in ${days(up.d)} days`}` : ''}${now.length ? `<br>Now: ${now.map(f => esc(f.n) + ' (until ' + fmt(f.e) + ')').join(', ')}` : ''}</div>`;
+  $('#fYears').innerHTML = years.map(y => `<button data-y="${y}" aria-pressed="${y === fYear}">${y}</button>`).join('');
+  $('#fYears').querySelectorAll('button').forEach(b => b.onclick = () => { fYear = b.dataset.y; renderFeasts(); });
+  const list = FEASTS.filter(f => f.d.startsWith(fYear) || (f.e && f.e.startsWith(fYear) && f.d < fYear));
+  let html = '', month = '';
+  list.forEach(f => {
+    const m = fmt(f.d.startsWith(fYear) ? f.d : fYear + '-01-01', { month:'long', year:'numeric' });
+    if (m !== month) { if (month) html += '</ul>'; html += `<h3 class="fm">${esc(m)}</h3><ul class="fl">`; month = m; }
+    const range = f.e ? `${fmt(f.d)} – ${fmt(f.e)}` : fmt(f.d, { weekday:'short', month:'short', day:'numeric' });
+    const canOpen = f.d >= MIN && f.d <= MAX;
+    html += `<li class="${(f.e || f.d) < today ? 'past' : ''}"><div class="fd">${esc(range)}<small>${esc(f.c)}</small></div><div><div class="fn">${esc(f.n)}</div>${f.note ? `<div class="fx">${esc(f.note)}</div>` : ''}<span class="tag ${f.k}">${KIND[f.k]}</span>${canOpen ? `<br><button class="go" data-go="${f.d}">Open the readings ›</button>` : ''}</div></li>`;
+  });
+  $('#fList').innerHTML = html + (month ? '</ul>' : '');
+  $('#fList').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { show(b.dataset.go); location.hash = 'today'; scrollTo(0, 0); });
+}
 
 // ---------- Agpeya ----------
 let AG = null, curHour = null;
