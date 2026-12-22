@@ -82,6 +82,9 @@ body.playing main{padding-bottom:120px}
 .gdate{margin-top:10px;color:#ffffffcc;font-size:17px}
 .feast{margin-top:16px;font-family:Marcellus,serif;font-size:clamp(24px,5vw,32px);color:var(--gold);line-height:1.15}
 .period{margin-top:8px;color:#ffffffd9}
+.tune{margin-top:12px;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#ffffff14;border:1px solid #c9a24a99;border-radius:12px;padding:8px 12px;font-size:16px;color:#fff}
+.tune b{color:var(--gold);font-weight:700}
+.tune span{color:#ffffffbf;font-size:14px}
 .about{margin-top:10px;color:#ffffffd0;max-width:60ch;font-size:16px}
 .cross{width:clamp(96px,24vw,180px);margin-top:4px;height:auto;background:#fff;border-radius:50%;padding:clamp(10px,2.4vw,18px);box-shadow:0 0 0 4px var(--gold)}
 .nav{grid-column:1/-1;display:flex;gap:8px;margin-top:2px;flex-wrap:nowrap}
@@ -100,6 +103,7 @@ body.playing main{padding-bottom:120px}
       <div class="gdate" id="gdate">Loading the day's readings…</div>
       <div class="feast" id="feast"></div>
       <div class="period" id="period"></div>
+      <div class="tune" id="tune" hidden></div>
       <div class="about" id="about"></div>
     </div>
     <img class="cross" src="coptic-cross.png" alt="Coptic cross" width="500" height="501">
@@ -309,7 +313,7 @@ main{padding:22px 0 60px}
       <p>Words of the Fathers are drawn from public-domain English translations of the early Church Fathers, collected verse by verse by the Historical Christian Faith Commentaries Database. Pride of place is given to the Alexandrian fathers, St. Cyril and St. Athanasius, then to St. John Chrysostom, St. Basil, St. Gregory the Theologian and the other fathers of the early Church. Every reading of the day has its own passages from the Fathers, spread across its verses, with the most given to the Liturgy Gospel. Long passages are shortened; each one links to its full source.</p>
       <p>Scripture is quoted from the King James Version, with the Apocrypha for the deuterocanonical readings, which is in the public domain. Psalm numbers follow the Hebrew numbering used in English Bibles.</p>
       <p>The Agpeya, the Coptic Book of Hours, opens at the hour of the day: Prime, Terce, Sext, None, Vespers, Compline, the Veil and the three watches of Midnight, each with its Psalms and Gospel in full, the Trisagion, the Creed, and a counter for the forty-one "Lord, have mercy." The Thanksgiving, Litanies and Absolutions open in their exact words in the complete Agpeya at Agpeya.org, and every hour is linked at the bottom.</p>
-      <p class="note" id="appVersion">App version: December 22, 2026.</p>
+      <p class="note" id="appVersion">App version: December 22, 2026 (liturgical tunes added).</p>
       <p>Feasts &amp; fasts lists the Lord's feasts, the feasts of St. Mary and the Apostles, the Coptic New Year, and the Church's fasting seasons through 2029.</p>
       <p>Always follow your own parish's printed Katameros or the guidance of your priest where they differ.</p>
     </div>
@@ -396,6 +400,8 @@ async function show(s) {
   $('#feast').textContent = d.title || '';
   $('#period').textContent = d.title ? '' : (d.period || '');
   $('#about').textContent = d.about || '';
+  { const tn = tuneFor(cur, c); const el = $('#tune'); el.hidden = false;
+    el.innerHTML = `<b>Tune:</b> ${esc(tn.tune)}${tn.why ? ` <span>· ${esc(tn.why)}</span>` : ''}${tn.day ? ` <span>· ${esc(tn.day)}</span>` : ''}`; }
   $('#saints').innerHTML = (d.saints || []).map((t, i) => `<a href="#today" data-syn="${i}">${esc(t)}</a>`).join('');
   $('#saints').querySelectorAll('[data-syn]').forEach(a => a.onclick = e => {
     e.preventDefault(); if (location.hash !== '#today') location.hash = 'today';
@@ -735,6 +741,36 @@ fetch('days/index.json').then(r => r.json()).then(j => { index = j; markCal(); }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.getElementById('instBox').hidden = false; });
   document.getElementById('instBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; document.getElementById('instBox').hidden = true; };
   if (matchMedia('(display-mode: standalone)').matches) document.getElementById('instHelp').textContent = 'Installed on this phone ✓';
+}
+
+// Liturgical tune (lahn) for a day, from the Coptic date and the date of Easter.
+function copticEaster(y) {
+  const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+  const m = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+  return new Date(Date.UTC(y, m - 1, day + 13));
+}
+function tuneFor(iso, c) {
+  const t = Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+  const dow = new Date(t).getUTCDay();
+  const off = Math.round((t - copticEaster(+iso.slice(0, 4))) / 864e5); // days from Easter
+  const m = c.month, d = c.day;
+  const lord = { '4-29': 'Nativity', '5-11': 'Theophany', '5-6': 'the Circumcision', '5-13': 'the Wedding at Cana',
+    '6-8': 'the Entry into the Temple', '7-29': 'the Annunciation', '9-24': 'the Entry into Egypt', '12-13': 'the Transfiguration' };
+  let tune, why;
+  if (off >= -6 && off <= -1) { tune = 'Sorrowful'; why = off === -1 ? 'Holy Week · Bright Saturday' : 'Holy Week'; }
+  else if (off === -7) { tune = 'Shaanin (Palm Sunday)'; why = 'Palm Sunday'; }
+  else if (off >= 0 && off <= 49) { tune = 'Joyful'; why = 'Holy Fifty Days'; }
+  else if ((m === 1 && d >= 17 && d <= 19) || (m === 7 && d === 10)) { tune = 'Shaanin (Palm Sunday)'; why = 'Feast of the Cross'; }
+  else if (m === 4 && d === 29) { tune = 'Joyful, with Kiahk hymns'; why = 'Feast of the Nativity'; }
+  else if (lord[m + '-' + d]) { tune = 'Joyful'; why = 'Feast of ' + lord[m + '-' + d]; }
+  else if (m === 1 && d <= 16) { tune = 'Joyful'; why = 'Nayrouz season'; }
+  else if (d === 29 && m !== 5 && m !== 6) { tune = 'Joyful'; why = '29th of the Coptic month'; }
+  else if (off >= -69 && off <= -66) { tune = 'Lenten'; why = off === -66 ? "Feast of Jonah" : "Jonah's Fast"; }
+  else if (off >= -55 && off <= -8) { tune = 'Lenten'; why = 'Great Lent · ' + (dow === 0 || dow === 6 ? 'weekend' : 'weekday') + ' rite'; }
+  else if (m === 4) { tune = 'Kiahk'; why = 'Month of Kiahk'; }
+  else { tune = 'Annual'; why = ''; }
+  const day = (off >= -6 && off <= -1) ? '' : (dow <= 2 ? 'Adam day' : 'Watos day');
+  return { tune, why, day };
 }
 </script>
 </body>
