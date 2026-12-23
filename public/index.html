@@ -88,6 +88,7 @@ body.playing main{padding-bottom:120px}
     <a href="#feasts" data-v="feasts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M6 9h12"/><circle cx="12" cy="9" r="2"/></svg>Feasts &amp; fasts</a>
     <a href="#calendar" data-v="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
     <a href="#settings" data-v="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; reminders</a>
+    <a href="#cast" data-v="cast"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4"/><circle cx="2.5" cy="20" r=".5"/></svg>Cast to a screen</a>
     <a href="#notes" data-v="notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Notes</a>
     <a href="#about" data-v="about"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About this app</a>
     <div class="sz">Text size <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button></div>
@@ -331,6 +332,23 @@ main{padding:22px 0 60px}
     <div class="set"><b>Text size</b><button id="smaller2" aria-label="Smaller text">A−</button><span id="fsv"></span><button id="bigger2" aria-label="Larger text">A+</button></div>
   </div>
 
+  <div class="view" id="v-cast">
+    <div class="mg"><h2>Cast to a screen</h2><a href="#today">‹ Readings</a></div>
+    <p style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px"><button class="lbig" id="castStart" style="background:var(--blue);color:#fff">📺 Present today's readings</button></p>
+    <div class="txt">
+      <p>Show the day's readings or an Agpeya hour on the church screen in large, clear text, using Chromecast or AirPlay.</p>
+      <ul>
+        <li><b>To start:</b> tap <b>📺 Present on a screen</b> under "Listen to all of today's readings" to begin with the first reading, or the <b>📺</b> next to any reading to start there. Each Agpeya hour has its own <b>📺 Present</b> button.</li>
+        <li><b>While presenting:</b> ‹ Prev and Next › move between readings, A− and A+ size the text for the room, and ✕ closes the view.</li>
+        <li><b>Samsung or Android, to a Chromecast or smart TV:</b> swipe down twice from the top of the phone, tap <b>Smart View</b> and choose the church screen.</li>
+        <li><b>iPhone or iPad, to an Apple TV or AirPlay screen:</b> open Control Center, tap <b>Screen Mirroring</b> and choose the screen.</li>
+        <li><b>Laptop with Chrome, to a Chromecast:</b> Chrome's ⋮ menu, then <b>Cast, save and share › Cast…</b>, and choose the screen.</li>
+        <li><b>Mac, to AirPlay:</b> Control Center in the menu bar, then <b>Screen Mirroring</b>.</li>
+        <li><b>Tips:</b> use the installed app on your phone so it fills the screen, and turn the phone sideways for a wider picture. The 📺 Cast button inside the Present view shows these steps too.</li>
+      </ul>
+    </div>
+  </div>
+
   <div class="view" id="v-notes">
     <div class="mg"><h2>Notes</h2><a href="#today">‹ Readings</a></div>
     <div class="txt">
@@ -362,7 +380,7 @@ main{padding:22px 0 60px}
         <li>Lazarus Saturday is shown with the Lenten tune.</li>
         <li>Bright Saturday is shown as Sorrowful.</li>
       </ul>
-      <p>Parish practice can differ. If yours does any of these differently, ask Claude to change them. For how the app works, such as presenting on a screen and the yearly update, see About this app.</p>
+      <p>Parish practice can differ. If yours does any of these differently, ask Claude to change them. For the yearly update, see About this app; for showing readings on a screen, see Cast to a screen.</p>
 
     </div>
   </div>
@@ -378,16 +396,6 @@ main{padding:22px 0 60px}
       <p>The Agpeya, the Coptic Book of Hours, opens at the hour of the day: Prime, Terce, Sext, None, Vespers, Compline, the Veil and the three watches of Midnight, each with its Psalms and Gospel in full, the Trisagion, the Creed, and a counter for the forty-one "Lord, have mercy." The Thanksgiving, Litanies and Absolutions open in their exact words in the complete Agpeya at Agpeya.org, and every hour is linked at the bottom.</p>
       <p class="note" id="appVersion">App version: December 22, 2026 (liturgical tunes added).</p>
       <p>Feasts &amp; fasts lists the Lord's feasts, the feasts of St. Mary and the Apostles, the Coptic New Year, and the Church's fasting seasons through 2029.</p>
-      <h3>Showing the readings on a church screen</h3>
-      <ul>
-        <li><b>To start:</b> tap <b>📺 Present on a screen</b> under "Listen to all of today's readings" to begin with the first reading, or the <b>📺</b> next to any reading to start there. Each Agpeya hour has its own <b>📺 Present</b> button.</li>
-        <li><b>While presenting:</b> ‹ Prev and Next › move between readings, A− and A+ size the text for the room, and ✕ closes the view.</li>
-        <li><b>Samsung or Android, to a Chromecast or smart TV:</b> swipe down twice from the top of the phone, tap <b>Smart View</b> and choose the church screen.</li>
-        <li><b>iPhone or iPad, to an Apple TV or AirPlay screen:</b> open Control Center, tap <b>Screen Mirroring</b> and choose the screen.</li>
-        <li><b>Laptop with Chrome, to a Chromecast:</b> Chrome's ⋮ menu, then <b>Cast, save and share › Cast…</b>, and choose the screen.</li>
-        <li><b>Mac, to AirPlay:</b> Control Center in the menu bar, then <b>Screen Mirroring</b>.</li>
-        <li><b>Tips:</b> use the installed app on your phone so it fills the screen, and turn the phone sideways for a wider picture. The 📺 Cast button inside the Present view shows these steps too.</li>
-      </ul>
       <h3>Yearly update schedule</h3>
       <ul>
         <li><b>When:</b> every September 1, around Nayrouz (the Coptic New Year). The first update is September 1, 2027.</li>
@@ -601,10 +609,10 @@ function markCal() { calMonth = cur.slice(0, 7); renderMonths(); renderDays(); }
 // views
 function route() {
   const v = (location.hash || '#today').slice(1);
-  const name = ['today','fathers','calendar','about','agpeya','settings','feasts','notes'].includes(v) ? v : 'today';
+  const name = ['today','fathers','calendar','about','agpeya','settings','feasts','notes','cast'].includes(v) ? v : 'today';
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + name));
   menu.querySelectorAll('a').forEach(a => a.setAttribute('aria-current', a.dataset.v === name));
-  $('#hero').style.display = (name === 'about' || name === 'calendar' || name === 'agpeya' || name === 'settings' || name === 'feasts' || name === 'notes') ? 'none' : '';
+  $('#hero').style.display = (name === 'about' || name === 'calendar' || name === 'agpeya' || name === 'settings' || name === 'feasts' || name === 'notes' || name === 'cast') ? 'none' : '';
   if (name === 'agpeya') loadAgpeya();
   if (name === 'feasts') renderFeasts();
   if (name === 'calendar' && index.length) { renderMonths(); renderDays(); }
@@ -889,6 +897,7 @@ function hourSlides() {
 Present.wire();
 
 $('#presentDay').onclick = () => window.__day && Present.open(daySlides(window.__day), 0);
+$('#castStart').onclick = async () => { let d = window.__day; if (!d) { try { d = await getDay(cur); } catch (e) { return; } } Present.open(daySlides(d), 0); };
 }
 </script>
 <script>
