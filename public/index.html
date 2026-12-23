@@ -40,6 +40,23 @@ body.playing main{padding-bottom:120px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .agrow{display:flex;align-items:center;gap:8px}.agrow>button[data-ag]{flex:1;min-width:0}
 .agb .agrow .lb{width:44px;min-width:44px;flex:0 0 44px;height:44px;padding:0!important;justify-content:center;background:var(--bg);color:var(--blue2);border:1px solid var(--line);border-radius:50%;font-weight:400}
+
+.pv{position:fixed;inset:0;z-index:200;background:#0b1a36;color:#fff;display:flex;flex-direction:column}
+.pv[hidden]{display:none}
+.pv .pbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#07122a;flex-wrap:wrap}
+.pv .pbar button{background:#ffffff1a;border:1px solid #ffffff40;color:#fff;border-radius:999px;min-height:44px;min-width:44px;padding:0 14px;font-weight:700;font-size:15px;cursor:pointer}
+.pv .pbar .sp{flex:1}
+.pv .pc{flex:1;overflow:auto;padding:3vh 6vw 6vh}
+.pv .pk{color:var(--gold);font-family:"Source Sans 3",sans-serif;font-weight:700;font-size:calc(var(--pfs) * .6);letter-spacing:.02em}
+.pv .pt{font-family:Marcellus,serif;font-size:calc(var(--pfs) * 1.25);margin:.1em 0 .6em;color:#fff}
+.pv .pb{font-family:"Source Serif 4",Georgia,serif;font-size:var(--pfs);line-height:1.5;max-width:none}
+.pv .pb sup{color:var(--gold);font-size:.55em}
+.pv .pb p{margin:0 0 .6em}
+.pv .pn{color:#ffffffa0;font-size:15px;white-space:nowrap}
+.pv .cast{max-height:75vh;overflow:auto;background:#fff;color:#142c57;border-radius:14px;margin:10px 12px 0;padding:14px 18px;font-size:16px;line-height:1.5}
+.pv .cast h4{margin:0 0 6px;font-family:Marcellus,serif;font-size:20px}
+.pv .cast ol{margin:4px 0 10px;padding-left:22px}
+.pv .cast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -168,7 +185,7 @@ main{padding:22px 0 60px}
 <main class="wrap">
   <div class="view on" id="v-today">
     <div class="mg"><h2>The day's readings</h2><a href="#fathers" id="allFLink">All words of the Fathers ›</a></div>
-    <p style="margin:0 0 6px"><button class="lbig" id="listenDay">▶ Listen to all of today's readings</button></p>
+    <p style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px"><button class="lbig" id="listenDay">▶ Listen to all of today's readings</button><button class="lbig" id="presentDay" style="background:var(--blue);color:#fff">📺 Present on a screen</button></p>
     <div id="sections"></div>
   </div>
 
@@ -370,6 +387,32 @@ main{padding:22px 0 60px}
   <div class="now"><b id="plG">Reading aloud</b><span id="plT"></span></div>
   <button id="plPause" aria-label="Pause">⏸</button><button id="plNext" aria-label="Skip to next part">⏭</button><button class="sp" id="plSpeed" aria-label="Reading speed">1×</button><button id="plStop" aria-label="Stop">⏹</button>
 </div></div>
+<div class="pv" id="pv" hidden role="dialog" aria-label="Present on a screen">
+  <div class="pbar">
+    <button id="pvClose" aria-label="Close">✕</button>
+    <button id="pvPrev" aria-label="Previous">‹ Prev</button>
+    <button id="pvNext" aria-label="Next">Next ›</button>
+    <span class="pn" id="pvN"></span>
+    <span class="sp"></span>
+    <button id="pvSm" aria-label="Smaller text">A−</button>
+    <button id="pvLg" aria-label="Larger text">A+</button>
+    <button id="pvCast">📺 Cast</button>
+  </div>
+  <div class="cast" id="pvHelp" hidden>
+    <h4>Show this on the church screen</h4>
+    <b>Chromecast or a smart TV, from Android (Samsung):</b>
+    <ol><li>Swipe down twice from the top of the phone and tap <b>Smart View</b>.</li><li>Choose the church screen. Your phone's screen now shows on it.</li></ol>
+    <b>Chromecast, from a laptop with Chrome:</b>
+    <ol><li>Click Chrome's ⋮ menu, then <b>Cast, save and share › Cast…</b></li><li>Choose the church screen, then tap ⛶ Full screen here.</li></ol>
+    <b>Apple TV or AirPlay, from an iPhone or iPad:</b>
+    <ol><li>Open Control Center (swipe down from the top-right corner).</li><li>Tap <b>Screen Mirroring</b> and choose the church screen.</li></ol>
+    <b>AirPlay, from a Mac:</b>
+    <ol><li>Click Control Center in the menu bar, then <b>Screen Mirroring</b>, and choose the screen.</li></ol>
+    Turn the phone sideways for a wider picture. Use A− / A+ to size the text for the room.
+    <p style="margin:10px 0 0"><button id="pvFs" style="background:#142c57;color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700">⛶ Full screen</button> <button id="pvHelpX" style="background:none;border:1px solid #142c57;color:#142c57;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700">Done</button></p>
+  </div>
+  <div class="pc" id="pvC"></div>
+</div>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -472,7 +515,7 @@ async function show(s) {
     <div class="agb">${['prime','terce','sext','none','vespers','compline','veil','midnight'].map(h => `<div class="agrow"><button data-ag="${h}"><img src="coptic-cross.png" alt=""><span style="flex:1;text-align:left">${HN[h]}</span><span style="font-weight:400;opacity:.85">${HT[h]}</span></button><button class="lb" data-agl="${h}" aria-label="Listen to ${HN[h]}">▶</button></div>`).join('')}</div></details>`;
   $('#sections').innerHTML = agSec + d.sections.map((sec, si) => `<details class="sec" ${sec.name === 'Liturgy' || d.sections.length === 1 ? 'open' : ''}>
     <summary><h3>${esc(sec.name)}</h3><span class="n">${sec.readings.length} reading${sec.readings.length > 1 ? 's' : ''}</span><button class="lb" data-ls="${si}" aria-label="Listen to ${esc(sec.name)}">▶</button></summary>
-    ${sec.readings.map((r, ri) => `<details class="rdb ${kinds[r.kind] || ''}"><summary><span class="bt">${esc(r.kind)}<span class="rf2">${esc(r.label)}</span></span><button class="lb" data-lr="${si}.${ri}" aria-label="Listen to ${esc(r.label)}">▶</button></summary><div class="rd ${kinds[r.kind] || ''}">${verses(r.verses)}</div></details>${(r.fathers || []).length ? `<details class="fb"><summary><span class="bt2"><img src="coptic-cross.png" alt="">From the Fathers</span><span class="fn">${r.fathers.length} ${r.fathers.length > 1 ? 'passages' : 'passage'}</span></summary><div class="fbody"><p style="margin:4px 0 0"><button class="lbig" data-lf="${si}.${ri}">▶ Listen to the Fathers</button></p>${fatherCards(r.fathers)}</div></details>` : ''}`).join('')}
+    ${sec.readings.map((r, ri) => `<details class="rdb ${kinds[r.kind] || ''}"><summary><span class="bt">${esc(r.kind)}<span class="rf2">${esc(r.label)}</span></span><button class="lb" data-lr="${si}.${ri}" aria-label="Listen to ${esc(r.label)}">▶</button><button class="lb" data-pr="${si}.${ri}" aria-label="Present ${esc(r.label)} on a screen" title="Present on a screen">📺</button></summary><div class="rd ${kinds[r.kind] || ''}">${verses(r.verses)}</div></details>${(r.fathers || []).length ? `<details class="fb"><summary><span class="bt2"><img src="coptic-cross.png" alt="">From the Fathers</span><span class="fn">${r.fathers.length} ${r.fathers.length > 1 ? 'passages' : 'passage'}</span></summary><div class="fbody"><p style="margin:4px 0 0"><button class="lbig" data-lf="${si}.${ri}">▶ Listen to the Fathers</button></p>${fatherCards(r.fathers)}</div></details>` : ''}`).join('')}
   </details>`).join('') + ((d.synaxarium || []).length ? `<details class="sec syn" id="synSec">
     <summary><h3>Synaxarium<span style="display:block;font-family:'Source Sans 3',sans-serif;font-size:14px;color:var(--soft);margin-top:4px">${d.synaxarium.length} ${d.synaxarium.length > 1 ? 'commemorations' : 'commemoration'}</span></h3><span class="n"></span><button class="lb" data-lsyn="1" aria-label="Listen to the Synaxarium">▶</button></summary>
     ${d.synaxarium.map((x, k) => `<div class="story" id="syn${k}"><h4>${esc(x.title)}</h4><div class="txt">${x.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div></div>`).join('')}
@@ -485,6 +528,7 @@ async function show(s) {
   document.querySelectorAll('[data-ls]').forEach(b => b.onclick = e => { stop(e); Reader.play(Reader.secQ(d.sections[+b.dataset.ls])); });
   document.querySelectorAll('[data-lr]').forEach(b => b.onclick = e => { stop(e); const [a, c] = b.dataset.lr.split('.').map(Number); Reader.play(Reader.readQ(d.sections[a], d.sections[a].readings[c])); });
   document.querySelectorAll('[data-lf]').forEach(b => b.onclick = e => { stop(e); const [a, c] = b.dataset.lf.split('.').map(Number); Reader.play(Reader.fathersQ(d.sections[a].readings[c])); });
+  document.querySelectorAll('[data-pr]').forEach(b => b.onclick = e => { stop(e); const [a, c] = b.dataset.pr.split('.').map(Number); let k = 0; d.sections.forEach((sx, x) => sx.readings.forEach((r, y) => { if (x < a || (x === a && y < c)) k++; })); Present.open(daySlides(d), k); });
   document.querySelectorAll('[data-lsyn]').forEach(b => b.onclick = e => { stop(e); Reader.play(Reader.synQ(d)); });
   const grouped = d.sections.flatMap(sec => sec.readings.filter(r => (r.fathers || []).length).map(r => `<div class="fgrp"><h3 class="rh">${esc(r.label)} <span style="color:var(--soft);font-size:15px;font-family:'Source Sans 3',sans-serif">· ${esc(sec.name)} ${esc(r.kind)}</span></h3>${fatherCards(r.fathers)}</div>`)).join('');
   const mainR = d.sections.flatMap(s => s.readings).find(r => r.label === d.mainGospel);
@@ -737,7 +781,7 @@ function renderHours() {
   if (h.watches) main = h.watches.map(w => `<div class="mg" style="margin-top:24px"><h2 style="font-size:24px">${esc(w.name)}</h2></div>` + body(w.psalms, w.gospel) + ext('The Litanies of the ' + w.name, h.link + (w.litanies || ''))).join('');
   else main = (h.extra || []).map(r => reading(r, true)).join('') + `<div class="mg" style="margin-top:22px"><h2 style="font-size:24px">The Psalms</h2><span class="note" style="margin:0">${h.psalms.length} psalms</span></div>` + body(h.psalms, h.gospel) + ext('The Litanies', h.link + (h.frag?.litanies || ''));
   const links = AG.hours.map(x => `<li><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)} · ${esc(x.sub)}</a>${x.id === h.id ? ' <span class="note" style="margin:0">(this hour)</span>' : ''}</li>`).join('');
-  $('#hour').innerHTML = `<div class="hhead"><div><h3>${esc(h.name)}</h3><div class="s">${esc(h.time)} · ${esc(h.sub)}</div><p>${esc(h.theme)}</p><p style="margin-top:12px"><button class="lbig" id="listenHour">▶ Listen to this hour</button></p></div><img src="coptic-cross.png" alt=""></div>`
+  $('#hour').innerHTML = `<div class="hhead"><div><h3>${esc(h.name)}</h3><div class="s">${esc(h.time)} · ${esc(h.sub)}</div><p>${esc(h.theme)}</p><p style="margin-top:12px"><button class="lbig" id="listenHour">▶ Listen to this hour</button> <button class="lbig" id="presentHour" style="background:var(--blue);color:#fff;margin-top:6px">📺 Present</button></p></div><img src="coptic-cross.png" alt=""></div>`
     + pr('Introduction to every hour', `<p>${sign}</p><p>Lord, have mercy. Lord, have mercy. Lord, have mercy.</p><p>${esc(lp)}</p>`, 'The Lord\'s Prayer · Matthew 6:9-13')
     + ext('The Prayer of Thanksgiving', h.link + (h.frag?.thanks || ''), 'Said at the beginning of every hour')
     + reading(AG.psalm51)
@@ -751,6 +795,7 @@ function renderHours() {
     + ext('Concluding prayer for every hour', h.link + (h.frag?.conclusion || ''))
     + `<div class="ext" style="display:block"><h4>Links</h4><p class="note" style="margin:4px 0 8px">The full Agpeya at Agpeya.org, for every hour:</p><ul style="margin:0;padding-left:20px;line-height:2">${links}</ul></div>`;
   $('#listenHour').onclick = () => Reader.play(Reader.hourQ(h, lp, sign));
+  $('#presentHour').onclick = () => Present.open(hourSlides(), 0);
   let n = 0;
   $('#ky').onclick = () => { n = Math.min(41, n + 1); $('#kyc').textContent = n; if (n === 41) $('#ky').textContent = 'Amen'; };
   $('#kyr').onclick = () => { n = 0; $('#kyc').textContent = 0; $('#ky').textContent = 'Lord, have mercy'; };
@@ -760,6 +805,70 @@ addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 route();
 show(cur);
 fetch('days/index.json').then(r => r.json()).then(j => { index = j; markCal(); }).catch(() => {});
+
+// Present view: big text for a church screen (cast by Smart View, Chrome Cast or AirPlay mirroring).
+const Present = (() => {
+  let slides = [], i = 0, fs = 44;
+  try { fs = +localStorage.getItem('pvfs') || 44; } catch (e) {}
+  const pv = () => document.getElementById('pv');
+  function show() {
+    const s = slides[i]; if (!s) return;
+    pv().style.setProperty('--pfs', fs + 'px');
+    $('#pvC').innerHTML = `<div class="pk">${esc(s.kicker || '')}</div><div class="pt">${esc(s.title || '')}</div><div class="pb">${s.html}</div>`;
+    $('#pvC').scrollTop = 0;
+    $('#pvN').textContent = `${i + 1} of ${slides.length}`;
+    $('#pvPrev').disabled = i === 0; $('#pvNext').disabled = i === slides.length - 1;
+  }
+  async function full() {
+    try { await pv().requestFullscreen(); } catch (e) {}
+    try { await screen.orientation.lock('landscape'); } catch (e) {}
+  }
+  function open(list, start) {
+    slides = list.filter(s => s && s.html); i = Math.max(0, Math.min(start || 0, slides.length - 1));
+    if (!slides.length) return;
+    pv().hidden = false; document.body.style.overflow = 'hidden'; show(); full();
+  }
+  function close() {
+    pv().hidden = true; document.body.style.overflow = '';
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  }
+  function size(d) { fs = Math.max(20, Math.min(96, fs + d)); try { localStorage.setItem('pvfs', fs); } catch (e) {} show(); }
+  document.addEventListener('DOMContentLoaded', () => {});
+  function wire() {
+    $('#pvClose').onclick = close;
+    $('#pvPrev').onclick = () => { if (i > 0) { i--; show(); } };
+    $('#pvNext').onclick = () => { if (i < slides.length - 1) { i++; show(); } };
+    $('#pvSm').onclick = () => size(-4); $('#pvLg').onclick = () => size(4);
+    $('#pvCast').onclick = () => { $('#pvHelp').hidden = !$('#pvHelp').hidden; };
+    $('#pvHelpX').onclick = () => { $('#pvHelp').hidden = true; };
+    $('#pvFs').onclick = () => { $('#pvHelp').hidden = true; full(); };
+    document.addEventListener('keydown', e => {
+      if (pv().hidden) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); $('#pvNext').click(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); $('#pvPrev').click(); }
+      else if (e.key === 'Escape') close();
+    });
+  }
+  return { open, close, wire };
+})();
+function daySlides(d) {
+  const out = [];
+  (d.sections || []).forEach(sec => (sec.readings || []).forEach(r => out.push({ kicker: `${sec.name} · ${r.kind}`, title: r.label, html: verses(r.verses) })));
+  return out;
+}
+function hourSlides() {
+  const h3 = document.querySelector('#hour .hhead h3'), name = h3 ? h3.textContent : 'Agpeya';
+  const out = [];
+  document.querySelectorAll('#hour .pr, #hour details.sec').forEach(el => {
+    const t = el.querySelector('h4, summary h3'), body = el.querySelector('.txt, .rd');
+    if (!t || !body) return;
+    out.push({ kicker: 'Agpeya · ' + name, title: t.textContent, html: body.innerHTML });
+  });
+  return out;
+}
+Present.wire();
+
+$('#presentDay').onclick = () => window.__day && Present.open(daySlides(window.__day), 0);
 }
 </script>
 <script>
@@ -821,6 +930,7 @@ function tuneFor(iso, c) {
   const day = (off >= -6 && off <= -1) ? '' : (dow <= 2 ? 'Adam day' : 'Watos day');
   return { tune, why, day };
 }
+
 </script>
 </body>
 </html>
