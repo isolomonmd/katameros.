@@ -187,7 +187,7 @@ main{padding:22px 0 60px}
 <main class="wrap">
   <div class="view on" id="v-today">
     <div class="mg"><h2>The day's readings</h2><a href="#fathers" id="allFLink">All words of the Fathers ›</a></div>
-    <p style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px"><button class="lbig" id="listenDay">▶ Listen to all of today's readings</button><button class="lbig" id="presentDay" style="background:var(--blue);color:#fff">📺 Present on a screen</button></p>
+    <p style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px"><button class="lbig" id="listenDay">▶ Listen to all of today's readings</button></p>
     <div id="sections"></div>
   </div>
 
@@ -335,17 +335,17 @@ main{padding:22px 0 60px}
 
   <div class="view" id="v-cast">
     <div class="mg"><h2>Cast to a screen</h2><a href="#today">‹ Readings</a></div>
-    <p style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px"><button class="lbig" id="castStart" style="background:var(--blue);color:#fff">📺 Present today's readings</button></p>
+    <p style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px"><button class="lbig" id="castStart" style="background:var(--blue);color:#fff">Present today's readings</button></p>
     <div class="txt">
       <p>Show the day's readings or an Agpeya hour on the church screen in large, clear text, using Chromecast or AirPlay.</p>
       <ul>
-        <li><b>To start:</b> tap <b>📺 Present today's readings</b> above, or <b>📺 Present on a screen</b> under "Listen to all of today's readings." The whole day runs in order — Vespers, Matins, then the Liturgy with the Synaxarium after the Acts — so you only move forward with Next ›. Each Agpeya hour has its own <b>📺 Present</b> button.</li>
+        <li><b>To start:</b> tap the cast icon at the top of the app (or Cast to a screen in the ☰ menu), then <b>Present today's readings</b>. The whole day runs in order — Vespers, Matins, then the Liturgy with the Synaxarium after the Acts — so you only move forward with Next ›. Each Agpeya hour has its own <b>Present</b> button.</li>
         <li><b>While presenting:</b> ‹ Prev and Next › move between readings, A− and A+ size the text for the room, and ✕ closes the view.</li>
         <li><b>Samsung or Android, to a Chromecast or smart TV:</b> swipe down twice from the top of the phone, tap <b>Smart View</b> and choose the church screen.</li>
         <li><b>iPhone or iPad, to an Apple TV or AirPlay screen:</b> open Control Center, tap <b>Screen Mirroring</b> and choose the screen.</li>
         <li><b>Laptop with Chrome, to a Chromecast:</b> Chrome's ⋮ menu, then <b>Cast, save and share › Cast…</b>, and choose the screen.</li>
         <li><b>Mac, to AirPlay:</b> Control Center in the menu bar, then <b>Screen Mirroring</b>.</li>
-        <li><b>Tips:</b> use the installed app on your phone so it fills the screen, and turn the phone sideways for a wider picture. The 📺 Cast button inside the Present view shows these steps too.</li>
+        <li><b>Tips:</b> use the installed app on your phone so it fills the screen, and turn the phone sideways for a wider picture. The Cast button inside the Present view shows these steps too.</li>
       </ul>
     </div>
   </div>
@@ -422,7 +422,7 @@ main{padding:22px 0 60px}
     <span class="sp"></span>
     <button id="pvSm" aria-label="Smaller text">A−</button>
     <button id="pvLg" aria-label="Larger text">A+</button>
-    <button id="pvCast">📺 Cast</button>
+    <button id="pvCast">Cast</button>
   </div>
   <div class="cast" id="pvHelp" hidden>
     <h4>Show this on the church screen</h4>
@@ -806,7 +806,7 @@ function renderHours() {
   if (h.watches) main = h.watches.map(w => `<div class="mg" style="margin-top:24px"><h2 style="font-size:24px">${esc(w.name)}</h2></div>` + body(w.psalms, w.gospel) + ext('The Litanies of the ' + w.name, h.link + (w.litanies || ''))).join('');
   else main = (h.extra || []).map(r => reading(r, true)).join('') + `<div class="mg" style="margin-top:22px"><h2 style="font-size:24px">The Psalms</h2><span class="note" style="margin:0">${h.psalms.length} psalms</span></div>` + body(h.psalms, h.gospel) + ext('The Litanies', h.link + (h.frag?.litanies || ''));
   const links = AG.hours.map(x => `<li><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)} · ${esc(x.sub)}</a>${x.id === h.id ? ' <span class="note" style="margin:0">(this hour)</span>' : ''}</li>`).join('');
-  $('#hour').innerHTML = `<div class="hhead"><div><h3>${esc(h.name)}</h3><div class="s">${esc(h.time)} · ${esc(h.sub)}</div><p>${esc(h.theme)}</p><p style="margin-top:12px"><button class="lbig" id="listenHour">▶ Listen to this hour</button> <button class="lbig" id="presentHour" style="background:var(--blue);color:#fff;margin-top:6px">📺 Present</button></p></div><img src="coptic-cross.png" alt=""></div>`
+  $('#hour').innerHTML = `<div class="hhead"><div><h3>${esc(h.name)}</h3><div class="s">${esc(h.time)} · ${esc(h.sub)}</div><p>${esc(h.theme)}</p><p style="margin-top:12px"><button class="lbig" id="listenHour">▶ Listen to this hour</button> <button class="lbig" id="presentHour" style="background:var(--blue);color:#fff;margin-top:6px">Present</button></p></div><img src="coptic-cross.png" alt=""></div>`
     + pr('Introduction to every hour', `<p>${sign}</p><p>Lord, have mercy. Lord, have mercy. Lord, have mercy.</p><p>${esc(lp)}</p>`, 'The Lord\'s Prayer · Matthew 6:9-13')
     + ext('The Prayer of Thanksgiving', h.link + (h.frag?.thanks || ''), 'Said at the beginning of every hour')
     + reading(AG.psalm51)
@@ -897,7 +897,6 @@ function hourSlides() {
 }
 Present.wire();
 
-$('#presentDay').onclick = () => window.__day && Present.open(daySlides(window.__day), 0);
 $('#castStart').onclick = async () => { let d = window.__day; if (!d) { try { d = await getDay(cur); } catch (e) { return; } } Present.open(daySlides(d), 0); };
 }
 </script>
