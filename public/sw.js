@@ -1,5 +1,5 @@
 // Katameros with the Fathers — offline support
-const SHELL = 'katameros-shell-v20';
+const SHELL = 'katameros-shell-v21';
 const DATA = 'katameros-data-v1';
 const SHELL_FILES = ['./', './index.html', './agpeya.json', './days/index.json', './coptic-cross.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
     if (url.pathname.includes('/months/') || (url.pathname.includes('/days/') && !url.pathname.endsWith('index.json'))) {
       e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
     } else {
-      e.respondWith(fetch(req).then(r => { if (r.ok) caches.open(SHELL).then(c => c.put(req, r.clone())); return r; })
+      e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { if (r.ok) caches.open(SHELL).then(c => c.put(req, r.clone())); return r; })
         .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));
     }
   } else if (url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {

@@ -904,7 +904,11 @@ $('#castStart').onclick = async () => { let d = window.__day; if (!d) { try { d 
 {
   // Offline support and install
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').then(async () => {
+    // When a newer version of the app is published, load it right away.
+    const hadCtl = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !reloaded) { reloaded = true; location.reload(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(async () => {
       await navigator.serviceWorker.ready;
       const stat = document.getElementById('offStat');
       try {
