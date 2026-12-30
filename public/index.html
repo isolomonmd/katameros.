@@ -756,9 +756,14 @@ const Push = (() => {
     msg('Notifications are off.'); show(false);
   }
   async function test() {
-    const sub = await current(); if (!sub) { show(false); return; }
     msg('Sending…');
-    try { const r = await api('test', { subscription: sub.toJSON() }); msg(r.ok ? 'Test sent. It should arrive in a few seconds.' : 'The test could not be sent. Tap "Update my reminders" and try again.'); } catch (e) { msg('The test could not be sent. Check your internet connection.'); }
+    let sub = await current();
+    if (!sub) { await on(); sub = await current(); if (!sub) return; }
+    try {
+      let r = await api('test', { subscription: sub.toJSON() });
+      if (!r.ok && r.error === 'not subscribed') { await save(sub); r = await api('test', { subscription: sub.toJSON() }); }
+      msg(r.ok ? 'Test sent. It should arrive in a few seconds.' : 'The test could not be sent (' + (r.error || ('code ' + r.status)) + '). Please tell Claude this message.');
+    } catch (e) { msg('The test could not be sent (' + (e.message || e) + '). Please tell Claude this message.'); }
   }
   async function init() {
     if (!ok || location.hostname.endsWith('claude.ai') || location.protocol !== 'https:' && location.hostname !== 'localhost') {
