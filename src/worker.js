@@ -99,8 +99,8 @@ export class Reminders extends DurableObject {
   }
   async test(endpoint) {
     const id = await this.idFor(endpoint), s = await this.ctx.storage.get(id);
-    if (!s) return { ok: false, error: 'not subscribed' };
-    const st = await sendPush(s.sub, { title: '🕯 Katameros reminders are on', body: 'This is how your prayer reminders will look. Tap to open the Agpeya.', url: '/#agpeya', tag: 'katameros-test' }, await this.vapid()).catch(() => 0);
+    if (!s) { LAST = { status: 0, host: new URL(endpoint).host, at: new Date().toISOString(), info: 'test asked, but this phone is not on the list' }; await this.log('test'); return { ok: false, error: 'not subscribed' }; }
+    const st = await sendPush(s.sub, { title: '🕯 Katameros reminders are on', body: 'This is how your prayer reminders will look. Tap to open the Agpeya.', url: '/#agpeya', tag: 'katameros-test' }, await this.vapid()).catch(e => { LAST = { status: 0, host: new URL(endpoint).host, at: new Date().toISOString(), info: 'error: ' + (e && e.stack || e) }; return 0; });
     await this.log('test');
     if (st === 404 || st === 410) await this.ctx.storage.delete(id);
     return { ok: st >= 200 && st < 300, status: st };
@@ -116,7 +116,7 @@ export class Reminders extends DurableObject {
         const due = toMins(REM[k].time), late = (now.mins - due + 1440) % 1440;
         if (late > 20) continue;                  // only within 20 minutes after the hour
         if (s.sent[k] === now.date) continue;     // once a day
-        const st = await sendPush(s.sub, { title: REM[k].title, body: REM[k].body, url: REM[k].url, tag: 'katameros-' + (k === 'readings' ? 'readings' : 'agpeya') }, vapid).catch(() => 0);
+        const st = await sendPush(s.sub, { title: REM[k].title, body: REM[k].body, url: REM[k].url, tag: 'katameros-' + (k === 'readings' ? 'readings' : 'agpeya') }, vapid).catch(e => { LAST = { status: 0, host: new URL(s.sub.endpoint).host, at: new Date().toISOString(), info: 'error: ' + (e && e.stack || e) }; return 0; });
         await this.log(k);
         if (st === 404 || st === 410) { await this.ctx.storage.delete(id); changed = false; break; }
         if (st >= 200 && st < 300) { s.sent[k] = now.date; changed = true; sent++; }
