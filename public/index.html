@@ -198,6 +198,7 @@ main{padding:22px 0 60px}
   </div>
 
 <style>
+.hrs[hidden]{display:none!important}
 .hrs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:4px 0 12px}
 .hrs button{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:52px;padding:6px 14px;font-weight:700;text-align:left;line-height:1.2}
 .hrs button{padding:0 16px!important;font-size:17px;display:flex;justify-content:space-between;align-items:center;min-height:52px}
@@ -472,7 +473,7 @@ $('#bigger2').onclick = () => $('#bigger').onclick();
 // menu
 const menu = $('#menu'), mb = $('#menuBtn');
 mb.onclick = () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); };
-menu.addEventListener('click', e => { if (e.target.closest('a')) { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
+menu.addEventListener('click', e => { const ma = e.target.closest('a'); if (ma && ma.dataset.v === 'agpeya') { curHour = null; if (location.hash === '#agpeya') setTimeout(loadAgpeya, 0); } if (e.target.closest('a')) { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
 
 async function getDay(s) {
   const m = s.slice(0, 7);
@@ -860,7 +861,6 @@ async function loadAgpeya() {
     try { AG = await (await fetch('agpeya.json')).json(); } catch (e) { $('#hour').innerHTML = '<p class="empty">The Agpeya could not be loaded. Check your connection and try again.</p>'; return; }
   }
   { const q = new URLSearchParams(location.search).get('hour'); if (q && AG && AG.hours && AG.hours.some(x => x.id === q)) { curHour = q; history.replaceState(null, '', location.pathname + location.hash); } }
-  if (!curHour) curHour = hourNow();
   renderHours();
   if (listenAfter) { listenAfter = false; const lb = $('#listenHour'); if (lb) lb.click(); }
 }
@@ -868,9 +868,18 @@ const pr = (title, body, rub) => `<div class="pr"><h4>${title}</h4><div class="t
 const ext = (title, link, note) => `<div class="ext"><div><h4>${esc(title)}</h4>${note ? `<div class="note" style="margin:2px 0 0">${esc(note)}</div>` : ''}</div><a href="${esc(link)}" target="_blank" rel="noopener">Open this prayer ›</a></div>`;
 const reading = (r, open) => `<details class="sec" ${open ? 'open' : ''}><summary><h3 style="font-size:19px">${esc(r.label)}</h3><span class="n">${esc(r.kind)}</span></summary><div class="rd ${r.kind === 'Gospel' ? 'gospel' : ''}">${verses(r.verses)}${r.kind === 'Psalm' ? '<div class="al">Alleluia.</div>' : ''}</div></details>`;
 function renderHours() {
-  $('#hrs').innerHTML = AG.hours.map(h => `<button data-h="${h.id}" aria-pressed="${h.id === curHour}">${esc(h.name)}<small>${esc(h.time)}</small></button>`).join('');
-  $('#hrs').querySelectorAll('button').forEach(b => b.onclick = () => { curHour = b.dataset.h; renderHours(); });
+  // No hour chosen: show the list of hours to choose from. An hour chosen: show only that hour.
+  if (!curHour) {
+    const now = hourNow();
+    $('#hrs').hidden = false;
+    $('#hrs').innerHTML = AG.hours.map(h => `<button data-h="${h.id}" aria-pressed="${h.id === now}">${esc(h.name)}<small>${esc(h.time)}</small></button>`).join('');
+    $('#hrs').querySelectorAll('button').forEach(b => b.onclick = () => { curHour = b.dataset.h; renderHours(); scrollTo(0, 0); });
+    $('#hour').innerHTML = '';
+    return;
+  }
+  $('#hrs').hidden = true;
   const h = AG.hours.find(x => x.id === curHour);
+  setTimeout(() => { const hh = $('#hour'); if (hh && !hh.querySelector('#allHours')) { hh.insertAdjacentHTML('afterbegin', '<p style="margin:0 0 10px"><a href="#agpeya" id="allHours" style="font-weight:700">‹ All hours</a></p>'); $('#allHours').onclick = e => { e.preventDefault(); curHour = null; renderHours(); scrollTo(0, 0); }; } }, 0);
   const lp = AG.lordsPrayer.map(v => v[2]).join(' ').replace(/\s+/g, ' ');
   const sign = 'In the name of the Father, and of the Son, and of the Holy Spirit, one God. Amen.';
   const kyrie = `<div class="kyrie"><button id="ky">Lord, have mercy</button><span class="ct" id="kyc">0</span><span class="note" style="margin:0">of 41</span><button class="rs" id="kyr">Reset</button></div>`;
@@ -879,7 +888,7 @@ function renderHours() {
   if (h.watches) main = h.watches.map(w => `<div class="mg" style="margin-top:24px"><h2 style="font-size:24px">${esc(w.name)}</h2></div>` + body(w.psalms, w.gospel) + ext('The Litanies of the ' + w.name, h.link + (w.litanies || ''))).join('');
   else main = (h.extra || []).map(r => reading(r, true)).join('') + `<div class="mg" style="margin-top:22px"><h2 style="font-size:24px">The Psalms</h2><span class="note" style="margin:0">${h.psalms.length} psalms</span></div>` + body(h.psalms, h.gospel) + ext('The Litanies', h.link + (h.frag?.litanies || ''));
   const links = AG.hours.map(x => `<li><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)} · ${esc(x.sub)}</a>${x.id === h.id ? ' <span class="note" style="margin:0">(this hour)</span>' : ''}</li>`).join('');
-  $('#hour').innerHTML = `<div class="hhead"><div><h3>${esc(h.name)}</h3><div class="s">${esc(h.time)} · ${esc(h.sub)}</div><p>${esc(h.theme)}</p><p style="margin-top:12px"><button class="lbig" id="listenHour">▶ Listen to this hour</button> <button class="lbig" id="presentHour" style="background:var(--blue);color:#fff;margin-top:6px">Present</button></p></div><img src="coptic-cross.png" alt=""></div>`
+  $('#hour').innerHTML = `<div class="hhead"><div><h3>${esc(h.name)}</h3><div class="s">${esc(h.time)} · ${esc(h.sub)}</div><p>${esc(h.theme)}</p><p style="margin-top:12px"><button class="lbig" id="listenHour">▶ Listen to this hour</button> <button class="lbig" id="presentHour" style="background:transparent;color:#fff;border:1px solid #ffffff80;margin-top:6px">Present</button></p></div><img src="coptic-cross.png" alt=""></div>`
     + pr('Introduction to every hour', `<p>${sign}</p><p>Lord, have mercy. Lord, have mercy. Lord, have mercy.</p><p>${esc(lp)}</p>`, 'The Lord\'s Prayer · Matthew 6:9-13')
     + ext('The Prayer of Thanksgiving', h.link + (h.frag?.thanks || ''), 'Said at the beginning of every hour')
     + reading(AG.psalm51)
