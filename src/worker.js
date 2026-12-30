@@ -52,12 +52,14 @@ async function vapidHeader(endpoint, vapid) {
   return `vapid t=${h}.${p}.${b64u(sig)}, k=${vapid.pub}`;
 }
 
+let LAST = null;
 async function sendPush(sub, msg, vapid) {
   const body = await encryptPayload(sub, JSON.stringify(msg));
   const r = await fetch(sub.endpoint, {
     method: 'POST', body,
     headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '3600', Urgency: 'high', Authorization: await vapidHeader(sub.endpoint, vapid) },
   });
+  LAST = { status: r.status, host: new URL(sub.endpoint).host, at: new Date().toISOString(), info: r.ok ? '' : (await r.text()).slice(0, 300) };
   return r.status;
 }
 
@@ -90,14 +92,21 @@ export class Reminders extends DurableObject {
   }
   async unsubscribe(endpoint) { await this.ctx.storage.delete(await this.idFor(endpoint)); return { ok: true }; }
   async status(endpoint) { const s = await this.ctx.storage.get(await this.idFor(endpoint)); return s ? { on: true, kinds: s.kinds } : { on: false }; }
+  async log(kind) { if (LAST) { const l = (await this.ctx.storage.get('log')) || []; l.unshift({ kind, ...LAST }); await this.ctx.storage.put('log', l.slice(0, 20)); LAST = null; } }
+  async debug() {
+    const all = await this.ctx.storage.list({ prefix: 's:' });
+    return { subscribers: [...all.values()].map(s => ({ host: new URL(s.sub.endpoint).host, kinds: s.kinds, tz: s.tz, sent: s.sent })), log: (await this.ctx.storage.get('log')) || [], lastTick: await this.ctx.storage.get('lastTick') };
+  }
   async test(endpoint) {
     const id = await this.idFor(endpoint), s = await this.ctx.storage.get(id);
     if (!s) return { ok: false, error: 'not subscribed' };
     const st = await sendPush(s.sub, { title: '🕯 Katameros reminders are on', body: 'This is how your prayer reminders will look. Tap to open the Agpeya.', url: '/#agpeya', tag: 'katameros-test' }, await this.vapid()).catch(() => 0);
+    await this.log('test');
     if (st === 404 || st === 410) await this.ctx.storage.delete(id);
     return { ok: st >= 200 && st < 300, status: st };
   }
   async tick() {
+    await this.ctx.storage.put('lastTick', new Date().toISOString());
     const vapid = await this.vapid(), all = await this.ctx.storage.list({ prefix: 's:' });
     let sent = 0;
     for (const [id, s] of all) {
@@ -108,6 +117,7 @@ export class Reminders extends DurableObject {
         if (late > 20) continue;                  // only within 20 minutes after the hour
         if (s.sent[k] === now.date) continue;     // once a day
         const st = await sendPush(s.sub, { title: REM[k].title, body: REM[k].body, url: REM[k].url, tag: 'katameros-' + (k === 'readings' ? 'readings' : 'agpeya') }, vapid).catch(() => 0);
+        await this.log(k);
         if (st === 404 || st === 410) { await this.ctx.storage.delete(id); changed = false; break; }
         if (st >= 200 && st < 300) { s.sent[k] = now.date; changed = true; sent++; }
       }
@@ -126,6 +136,7 @@ export default {
     const s = stub(env), what = url.pathname.slice('/api/push/'.length);
     try {
       if (what === 'key' && req.method === 'GET') return json({ key: (await s.vapid()).pub });
+      if (what === 'debug' && req.method === 'GET') return json(await s.debug());
       if (req.method !== 'POST') return json({ error: 'method' }, 405);
       const b = await req.json();
       if (!b || !b.subscription || typeof b.subscription.endpoint !== 'string' || !/^https:\/\//.test(b.subscription.endpoint) || !b.subscription.keys) return json({ error: 'bad subscription' }, 400);
