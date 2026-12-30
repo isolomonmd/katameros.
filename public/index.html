@@ -317,12 +317,18 @@ main{padding:22px 0 60px}
   <div class="view" id="v-settings">
     <div class="mg"><h2>Settings</h2><a href="#today">‹ Readings</a></div>
     <h3 style="font-size:22px;margin:8px 0 6px">Prayer reminders</h3>
-    <p class="note" style="margin:0 0 10px">Choose the hours you want to be reminded of, then add them to your phone's calendar. Your calendar will alert you every day at those times.</p>
+    <p class="note" style="margin:0 0 10px">Choose the hours you want, then turn on notifications. The app will send a notification at each hour; tap it to open that hour, ready to pray or listen.</p>
     <ul class="rem" id="remList"></ul>
-    <div id="icsBox"><button id="icsBtn" style="border:0;background:var(--blue);color:#fff;border-radius:12px;min-height:48px;padding:0 20px;font-weight:700;width:100%">Add reminders to my calendar</button>
+    <div id="pushBox">
+      <button id="pushBtn" style="border:0;background:var(--blue);color:#fff;border-radius:12px;min-height:48px;padding:0 20px;font-weight:700;width:100%">Turn on notifications</button>
+      <p class="note" id="pushMsg" style="margin:8px 0 0"></p>
+      <p style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button id="pushTest" hidden style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;padding:0 16px;font-weight:600">Send a test notification</button><button id="pushOff" hidden style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;padding:0 16px;font-weight:600">Turn off notifications</button></p>
+    </div>
+    <details style="margin:14px 0 22px"><summary class="note" style="cursor:pointer">Or add the reminders to your calendar instead</summary>
+    <div id="icsBox" style="margin-top:8px"><button id="icsBtn" style="border:0;background:var(--blue);color:#fff;border-radius:12px;min-height:48px;padding:0 20px;font-weight:700;width:100%">Add reminders to my calendar</button>
     <p class="note" id="icsMsg" style="margin:8px 0 0">Saves a calendar file. Open it on your phone and choose your calendar app (Google Calendar, Samsung Calendar, Apple Calendar or Outlook) to add the reminders.</p></div>
     <div id="icsNo" hidden><p class="note" style="margin:0">To be reminded, set a daily alarm or a repeating calendar event on your phone at the times above.</p></div>
-    <p class="note" style="margin:10px 0 22px">If you use Claude, you can also ask it to send you these reminders as phone notifications.</p>
+    </details>
     <h3 style="font-size:22px;margin:8px 0 6px">This app</h3>
     <div class="set" id="instBox" hidden><b>Add Katameros to your home screen</b><button id="instBtn" style="background:var(--blue);color:#fff;border:0;padding:0 16px">Install</button></div>
     <p class="note" id="instHelp" style="margin:0 0 10px">To install: open this page in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> (or <b>Install app</b>).</p>
@@ -711,6 +717,67 @@ let remSel; try { remSel = JSON.parse(store.get('krem') || 'null'); } catch (e) 
 if (!Array.isArray(remSel)) remSel = ['readings','prime','vespers','compline'];
 $('#remList').innerHTML = REM.map(r => `<li><img src="coptic-cross.png" alt=""><label><input type="checkbox" value="${r[0]}" ${remSel.includes(r[0]) ? 'checked' : ''}><b>${r[1]}</b></label><span>${r[3]}</span></li>`).join('');
 $('#remList').addEventListener('change', () => { remSel = [...$('#remList').querySelectorAll('input:checked')].map(i => i.value); store.set('krem', JSON.stringify(remSel)); });
+
+// ---------- Push notifications (sent by the app's own reminder service) ----------
+const Push = (() => {
+  const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const msg = t => { $('#pushMsg').textContent = t; };
+  const kinds = () => remSel.slice();
+  const u8 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+  const api = (w, b) => fetch('/api/push/' + w, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
+  const reg = () => navigator.serviceWorker.ready;
+  async function current() { try { return await (await reg()).pushManager.getSubscription(); } catch (e) { return null; } }
+  function show(on) {
+    $('#pushBtn').textContent = on ? 'Update my reminders' : 'Turn on notifications';
+    $('#pushTest').hidden = !on; $('#pushOff').hidden = !on;
+  }
+  async function save(sub) {
+    const r = await api('subscribe', { subscription: sub.toJSON(), prefs: { kinds: kinds(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone } });
+    if (!r.ok) throw new Error(r.error || 'not saved');
+    const names = REM.filter(x => r.kinds.includes(x[0])).map(x => `${x[1].split(' · ')[0]} (${x[3]})`);
+    msg(names.length ? 'Notifications are on for: ' + names.join(', ') + '.' : 'Notifications are on, but no hours are chosen. Tick the hours above.');
+    show(true);
+  }
+  async function on() {
+    if (!kinds().length) { msg('Choose at least one hour first.'); return; }
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { msg('Notifications are blocked for this app. Allow them in your phone\'s Settings › Apps › (your browser) › Notifications, then try again.'); return; }
+    msg('Turning on…');
+    try {
+      const r = await reg();
+      let sub = await r.pushManager.getSubscription();
+      if (!sub) { const { key } = await (await fetch('/api/push/key')).json(); sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }); }
+      await save(sub);
+    } catch (e) { msg('Could not turn on notifications here (' + (e.message || e) + '). Try opening the app in Chrome.'); }
+  }
+  async function off() {
+    const sub = await current();
+    if (sub) { try { await api('unsubscribe', { subscription: sub.toJSON() }); } catch (e) {} try { await sub.unsubscribe(); } catch (e) {} }
+    msg('Notifications are off.'); show(false);
+  }
+  async function test() {
+    const sub = await current(); if (!sub) { show(false); return; }
+    msg('Sending…');
+    try { const r = await api('test', { subscription: sub.toJSON() }); msg(r.ok ? 'Test sent. It should arrive in a few seconds.' : 'The test could not be sent. Tap "Update my reminders" and try again.'); } catch (e) { msg('The test could not be sent. Check your internet connection.'); }
+  }
+  async function init() {
+    if (!ok || location.hostname.endsWith('claude.ai') || location.protocol !== 'https:' && location.hostname !== 'localhost') {
+      $('#pushBtn').hidden = true;
+      msg('To get notifications, open the app at katameros.daffy-pen.workers.dev (in Chrome or Edge) and turn them on in Settings there.');
+      return;
+    }
+    $('#pushBtn').onclick = on; $('#pushOff').onclick = off; $('#pushTest').onclick = test;
+    const sub = await current();
+    if (sub && Notification.permission === 'granted') {
+      show(true);
+      try { const s = await api('status', { subscription: sub.toJSON() }); if (s.on) { const names = REM.filter(x => s.kinds.includes(x[0])).map(x => `${x[1].split(' · ')[0]} (${x[3]})`); msg('Notifications are on for: ' + names.join(', ') + '.'); } else await save(sub); } catch (e) {}
+    } else show(false);
+    // keep the service in step when hours are ticked or unticked
+    $('#remList').addEventListener('change', async () => { const s = await current(); if (s && Notification.permission === 'granted') { try { await save(s); } catch (e) {} } });
+  }
+  return { init };
+})();
+Push.init();
 function ics() {
   const d = new Date(), ds = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
   const stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z';
@@ -787,6 +854,7 @@ async function loadAgpeya() {
     $('#hour').innerHTML = '<p class="empty">Opening the Agpeya…</p>';
     try { AG = await (await fetch('agpeya.json')).json(); } catch (e) { $('#hour').innerHTML = '<p class="empty">The Agpeya could not be loaded. Check your connection and try again.</p>'; return; }
   }
+  { const q = new URLSearchParams(location.search).get('hour'); if (q && AG && AG.hours && AG.hours.some(x => x.id === q)) { curHour = q; history.replaceState(null, '', location.pathname + location.hash); } }
   if (!curHour) curHour = hourNow();
   renderHours();
   if (listenAfter) { listenAfter = false; const lb = $('#listenHour'); if (lb) lb.click(); }

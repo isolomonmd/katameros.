@@ -2,5 +2,10 @@
   // Cloudflare settings for the Katameros with the Fathers app
   "name": "katameros",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "main": "src/worker.js",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Prayer reminders: subscriptions are kept in one Durable Object; the cron checks every 5 minutes.
+  "durable_objects": { "bindings": [{ "name": "REMINDERS", "class_name": "Reminders" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }],
+  "triggers": { "crons": ["*/5 * * * *"] }
 }

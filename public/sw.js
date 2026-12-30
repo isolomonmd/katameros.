@@ -1,5 +1,5 @@
 // Katameros with the Fathers — offline support
-const SHELL = 'katameros-shell-v21';
+const SHELL = 'katameros-shell-v22';
 const DATA = 'katameros-data-v1';
 const SHELL_FILES = ['./', './index.html', './agpeya.json', './days/index.json', './coptic-cross.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
@@ -24,4 +24,21 @@ self.addEventListener('fetch', e => {
   } else if (url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {
     e.respondWith(caches.open(SHELL).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { c.put(req, r.clone()); return r; }).catch(() => hit))));
   }
+});
+
+// Prayer reminders sent by the app's reminder service
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { title: 'Katameros', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(m.title || 'Katameros with the Fathers', {
+    body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: m.tag || 'katameros', renotify: true,
+    requireInteraction: true, data: { url: m.url || '/' }, actions: [{ action: 'open', title: 'Open' }],
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if (c.url.startsWith(self.location.origin) && 'navigate' in c) return c.navigate(url).then(w => (w || c).focus());
+    return self.clients.openWindow(url);
+  }));
 });
