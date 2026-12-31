@@ -90,6 +90,12 @@ export class Reminders extends DurableObject {
     await this.ctx.storage.put(id, { sub, kinds, tz: String(prefs.tz || 'America/Chicago').slice(0, 60), sent: old ? old.sent : {}, since: old ? old.since : Date.now() });
     return { ok: true, kinds };
   }
+  async renew(sub, old) {
+    let prev = null;
+    if (old && old.endpoint) { const oid = await this.idFor(old.endpoint); prev = await this.ctx.storage.get(oid); if (prev) await this.ctx.storage.delete(oid); }
+    const kinds = prev ? prev.kinds : Object.keys(REM).filter(k => k !== 'midnight');
+    return this.subscribe(sub, { kinds, tz: prev ? prev.tz : 'America/Chicago' });
+  }
   async unsubscribe(endpoint) { await this.ctx.storage.delete(await this.idFor(endpoint)); return { ok: true }; }
   async status(endpoint) { const s = await this.ctx.storage.get(await this.idFor(endpoint)); return s ? { on: true, kinds: s.kinds } : { on: false }; }
   async log(kind) { if (LAST) { const l = (await this.ctx.storage.get('log')) || []; l.unshift({ kind, ...LAST }); await this.ctx.storage.put('log', l.slice(0, 20)); LAST = null; } }
@@ -141,6 +147,7 @@ export default {
       const b = await req.json();
       if (!b || !b.subscription || typeof b.subscription.endpoint !== 'string' || !/^https:\/\//.test(b.subscription.endpoint) || !b.subscription.keys) return json({ error: 'bad subscription' }, 400);
       if (what === 'subscribe') return json(await s.subscribe(b.subscription, b.prefs || {}));
+      if (what === 'renew') return json(await s.renew(b.subscription, b.old));
       if (what === 'unsubscribe') return json(await s.unsubscribe(b.subscription.endpoint));
       if (what === 'status') return json(await s.status(b.subscription.endpoint));
       if (what === 'test') return json(await s.test(b.subscription.endpoint));

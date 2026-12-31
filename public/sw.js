@@ -1,5 +1,5 @@
 // Katameros with the Fathers — offline support
-const SHELL = 'katameros-shell-v24';
+const SHELL = 'katameros-shell-v25';
 const DATA = 'katameros-data-v1';
 const SHELL_FILES = ['./', './index.html', './agpeya.json', './days/index.json', './coptic-cross.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
@@ -41,4 +41,16 @@ self.addEventListener('notificationclick', e => {
     for (const c of list) if (c.url.startsWith(self.location.origin) && 'navigate' in c) return c.navigate(url).then(w => (w || c).focus());
     return self.clients.openWindow(url);
   }));
+});
+
+// If the browser renews the push sign-up, tell the reminder service about the new one.
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil((async () => {
+    const { key } = await (await fetch('/api/push/key')).json();
+    const k = key.replace(/-/g, '+').replace(/_/g, '/'); const pad = '='.repeat((4 - k.length % 4) % 4);
+    const sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(k + pad), c => c.charCodeAt(0)) });
+    const old = e.oldSubscription ? e.oldSubscription.toJSON() : null;
+    const prefs = old ? null : null;
+    await fetch('/api/push/renew', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), old }) });
+  })());
 });

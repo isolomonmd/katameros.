@@ -748,13 +748,13 @@ const Push = (() => {
       const r = await reg();
       let sub = await r.pushManager.getSubscription();
       if (!sub) { const { key } = await (await fetch('/api/push/key')).json(); sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }); }
-      await save(sub);
+      await save(sub); store.set('kpush', 'on');
     } catch (e) { msg('Could not turn on notifications here (' + (e.message || e) + '). Try opening the app in Chrome.'); }
   }
   async function off() {
     const sub = await current();
     if (sub) { try { await api('unsubscribe', { subscription: sub.toJSON() }); } catch (e) {} try { await sub.unsubscribe(); } catch (e) {} }
-    msg('Notifications are off.'); show(false);
+    store.set('kpush', 'off'); msg('Notifications are off.'); show(false);
   }
   async function test() {
     msg('Sending…');
@@ -773,10 +773,21 @@ const Push = (() => {
       return;
     }
     $('#pushBtn').onclick = on; $('#pushOff').onclick = off; $('#pushTest').onclick = test;
-    const sub = await current();
-    if (sub && Notification.permission === 'granted') {
+    // Each time the app opens, make sure this phone is still signed up; renew the sign-up if the browser dropped it.
+    let sub = await current();
+    const wanted = store.get('kpush') === 'on';
+    if (Notification.permission === 'granted' && (sub || wanted)) {
       show(true);
-      try { const s = await api('status', { subscription: sub.toJSON() }); if (s.on) { const names = REM.filter(x => s.kinds.includes(x[0])).map(x => `${x[1].split(' · ')[0]} (${x[3]})`); msg('Notifications are on for: ' + names.join(', ') + '.'); } else await save(sub); } catch (e) {}
+      try {
+        const s = sub ? await api('status', { subscription: sub.toJSON() }) : { on: false };
+        if (s.on) { const names = REM.filter(x => s.kinds.includes(x[0])).map(x => `${x[1].split(' · ')[0]} (${x[3]})`); msg('Notifications are on for: ' + names.join(', ') + '.'); }
+        else {
+          if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
+          const { key } = await (await fetch('/api/push/key')).json();
+          sub = await (await reg()).pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) });
+          await save(sub);
+        }
+      } catch (e) {}
     } else show(false);
     // keep the service in step when hours are ticked or unticked
     $('#remList').addEventListener('change', async () => { const s = await current(); if (s && Notification.permission === 'granted') { try { await save(s); } catch (e) {} } });
