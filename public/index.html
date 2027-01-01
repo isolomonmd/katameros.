@@ -335,8 +335,8 @@ main{padding:22px 0 60px}
     <p class="note" id="instHelp" style="margin:0 0 10px">To install: open this page in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> (or <b>Install app</b>).</p>
     <div class="set"><b>Saved for offline use</b><span id="offStat">Checking…</span></div>
     <h3 style="font-size:22px;margin:8px 0 6px">Reading</h3>
-    <div class="set"><b>Reading voice</b><select id="voiceSel" style="min-height:44px;font-size:16px;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px"></select><button id="voiceTest" style="padding:0 14px">Test</button></div>
-    <p class="note" style="margin:-6px 0 14px">This is your phone's built-in reading voice. You can add more voices in your phone's Settings → Accessibility → Text-to-speech.</p>
+    <div class="set" style="flex-wrap:wrap;gap:10px"><b style="flex:1 0 100%">Reading voice</b><select id="voiceSel" style="min-height:44px;font-size:16px;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px"></select><button id="voiceTest" style="padding:0 14px">Test</button></div>
+    <p class="note" style="margin:-6px 0 14px">On Android, the voice is chosen in your phone's settings: Settings › search <b>Text-to-speech</b> › Preferred engine <b>Speech Recognition and Synthesis from Google</b> › ⚙ › <b>Install voice data</b> › English (United States), then pick a voice. Close and reopen this app, then tap Test.</p>
     <div class="set"><b>Text size</b><button id="smaller2" aria-label="Smaller text">A−</button><span id="fsv"></span><button id="bigger2" aria-label="Larger text">A+</button></div>
   </div>
 
@@ -1022,9 +1022,9 @@ $('#castStart').onclick = async () => { let d = window.__day; if (!d) { try { d 
     }).catch(() => { const st = document.getElementById('offStat'); if (st) st.textContent = 'Not available in this browser'; });
   } else { const st = document.getElementById('offStat'); if (st) st.textContent = 'Not available in this browser'; }
   let deferred = null;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.getElementById('instBox').hidden = false; });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!matchMedia('(display-mode: standalone)').matches) document.getElementById('instBox').hidden = false; });
   document.getElementById('instBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; document.getElementById('instBox').hidden = true; };
-  if (matchMedia('(display-mode: standalone)').matches) document.getElementById('instHelp').textContent = 'Installed on this phone ✓';
+  if (matchMedia('(display-mode: standalone)').matches) { document.getElementById('instHelp').textContent = 'Installed on this phone ✓'; document.getElementById('instBox').hidden = true; document.getElementById('instBox').style.display = 'none'; }
 }
 
 // Liturgical tune (lahn) for a day, from the Coptic date and the date of Easter.
